@@ -594,36 +594,31 @@ function renderCladogramSchematic(activeContrast) {
   const ink = '#333333';
   const trunk = '#8a8a8a';
 
-  // Coordinates of major tips on the right (x=720)
-  // y=26  Synapsida (Dimetrodon)
-  // y=56  Marine Reptiles (Ichthyosaur, Plesiosaur, Mosasaur)
-  // y=88  Pseudosuchia (DogCroc, Postosuchus, Deinosuchus)
-  // y=120 Pterosauria (Pteranodon, Quetzalcoatlus, Dimorphodon…)
-  // y=156 Ornithischia -> Thyreophora (Stegosaurus, Ankylosaurus…)
-  // y=182 Ornithischia -> Cerapoda (Triceratops, Parasaurolophus…)
-  // y=212 Saurischia   -> Sauropodomorpha (Brachiosaurus, Saltasaurus…)
-  // y=242 Saurischia   -> Theropoda -> Paraves -> Birds (T. rex, Spinosaurus, Velociraptor, Confuciusornis…)
-
+  // Dedicated right-hand gutter (x=992..1130) for Lookalike bridge arcs so zero text ever overlaps
   let bridgeSvg = '';
   if (bridge === 'sail') {
     bridgeSvg = `
-      <path d="M936 26 C970 26, 970 242, 936 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
-      <text x="955" y="138" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Sail lookalikes</text>
+      <path d="M992 26 L1022 26 L1022 242 L992 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="1030" y="138" fill="${amber}" font-size="11" font-weight="700">Sail lookalikes</text>
+      <text x="1030" y="152" fill="${amber}" font-size="10">180M yrs apart</text>
     `;
   } else if (bridge === 'armor') {
     bridgeSvg = `
-      <path d="M936 156 C968 156, 968 212, 936 212" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
-      <text x="955" y="188" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Skin armor lookalikes</text>
+      <path d="M992 156 L1022 156 L1022 212 L992 212" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="1030" y="182" fill="${amber}" font-size="11" font-weight="700">Skin armor</text>
+      <text x="1030" y="196" fill="${amber}" font-size="10">evolved twice</text>
     `;
   } else if (bridge === 'flight') {
     bridgeSvg = `
-      <path d="M936 120 C970 120, 970 242, 936 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
-      <text x="955" y="185" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Flying lookalikes</text>
+      <path d="M992 120 L1022 120 L1022 242 L992 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="1030" y="179" fill="${amber}" font-size="11" font-weight="700">Powered flight</text>
+      <text x="1030" y="193" fill="${amber}" font-size="10">evolved twice</text>
     `;
   } else if (bridge === 'upright') {
     bridgeSvg = `
-      <path d="M936 88 C970 88, 970 242, 936 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
-      <text x="955" y="168" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Upright-stance lookalikes</text>
+      <path d="M992 88 L1022 88 L1022 242 L992 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="1030" y="163" fill="${amber}" font-size="11" font-weight="700">Upright stance</text>
+      <text x="1030" y="177" fill="${amber}" font-size="10">separate lines</text>
     `;
   }
 
@@ -633,78 +628,78 @@ function renderCladogramSchematic(activeContrast) {
         <span><strong>OVERVIEW CLADOGRAM</strong> · Click any branch label to jump directly to that lineage in the tree below</span>
         <span><span style="color:${green};font-weight:700;">━ True Dinosaurs (incl. Birds)</span> &nbsp;|&nbsp; <span style="color:${amber};font-weight:700;">━ Not Dinosaurs</span></span>
       </div>
-      <svg viewBox="0 0 980 264" class="cladogram-svg" role="img" aria-label="Evolutionary branching cladogram from Amniota to Dinosaurs and non-dinosaur reptiles">
+      <svg viewBox="0 0 1140 264" class="cladogram-svg" role="img" aria-label="Evolutionary branching cladogram from Amniota to Dinosaurs and non-dinosaur reptiles">
         <!-- Root Amniota -->
-        <line x1="12" y1="120" x2="72" y2="120" stroke="${trunk}" stroke-width="2"/>
-        <text x="12" y="112" fill="${ink}" font-size="11" font-weight="700">Amniota</text>
+        <line x1="10" y1="120" x2="66" y2="120" stroke="${trunk}" stroke-width="2"/>
+        <text x="10" y="112" fill="${ink}" font-size="11" font-weight="700">Amniota</text>
 
         <!-- Amniota fork: Synapsida (top) vs Sauropsida (bottom) -->
-        <path d="M72 120 L72 26 L650 26" fill="none" stroke="${amber}" stroke-width="1.8"/>
-        <path d="M72 120 L72 142 L156 142" fill="none" stroke="${trunk}" stroke-width="2"/>
-        <text x="80" y="136" fill="${ink}" font-size="10.5" font-weight="700">Sauropsida (Reptiles)</text>
+        <path d="M66 120 L66 26 L500 26" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M66 120 L66 142 L148 142" fill="none" stroke="${trunk}" stroke-width="2"/>
+        <text x="72" y="136" fill="${ink}" font-size="10.5" font-weight="700">Sauropsida</text>
 
         <!-- Sauropsida fork: Marine Reptiles vs Archosauria -->
-        <path d="M156 142 L156 56 L650 56" fill="none" stroke="${amber}" stroke-width="1.8"/>
-        <path d="M156 142 L156 156 L268 156" fill="none" stroke="${trunk}" stroke-width="2"/>
-        <text x="164" y="150" fill="${ink}" font-size="10.5" font-weight="700">Archosauria</text>
+        <path d="M148 142 L148 56 L500 56" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M148 142 L148 156 L236 156" fill="none" stroke="${trunk}" stroke-width="2"/>
+        <text x="154" y="150" fill="${ink}" font-size="10.5" font-weight="700">Archosauria</text>
 
         <!-- Archosauria fork: Pseudosuchia (Croc line) vs Avemetatarsalia -->
-        <path d="M268 156 L268 88 L650 88" fill="none" stroke="${amber}" stroke-width="1.8"/>
-        <path d="M268 156 L268 170 L394 170" fill="none" stroke="${trunk}" stroke-width="2"/>
-        <text x="276" y="164" fill="${ink}" font-size="10.5" font-weight="700">Avemetatarsalia</text>
+        <path d="M236 156 L236 88 L500 88" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M236 156 L236 170 L342 170" fill="none" stroke="${trunk}" stroke-width="2"/>
+        <text x="242" y="164" fill="${ink}" font-size="10.5" font-weight="700">Avemetatarsalia</text>
 
         <!-- Avemetatarsalia fork: Pterosauria vs Dinosauria -->
-        <path d="M394 170 L394 120 L650 120" fill="none" stroke="${amber}" stroke-width="1.8"/>
-        <path d="M394 170 L394 198 L490 198" fill="none" stroke="${green}" stroke-width="2.5"/>
-        <rect x="401" y="182" width="82" height="14" fill="#eef6f1"/>
-        <text x="404" y="193" fill="${green}" font-size="11" font-weight="700">DINOSAURIA</text>
+        <path d="M342 170 L342 120 L500 120" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M342 170 L342 198 L424 198" fill="none" stroke="${green}" stroke-width="2.5"/>
+        <rect x="347" y="182" width="74" height="14" fill="#eef6f1"/>
+        <text x="350" y="193" fill="${green}" font-size="10.5" font-weight="700">DINOSAURIA</text>
 
         <!-- Dinosauria fork: Ornithischia vs Saurischia -->
-        <path d="M490 198 L490 169 L576 169" fill="none" stroke="${green}" stroke-width="2.2"/>
-        <text x="496" y="164" fill="${green}" font-size="10.5" font-weight="700">Ornithischia</text>
-        <path d="M576 169 L576 156 L650 156" fill="none" stroke="${green}" stroke-width="1.8"/>
-        <path d="M576 169 L576 182 L650 182" fill="none" stroke="${green}" stroke-width="1.8"/>
+        <path d="M424 198 L424 169 L482 169" fill="none" stroke="${green}" stroke-width="2.2"/>
+        <text x="428" y="164" fill="${green}" font-size="10" font-weight="700">Ornithischia</text>
+        <path d="M482 169 L482 156 L500 156" fill="none" stroke="${green}" stroke-width="1.8"/>
+        <path d="M482 169 L482 182 L500 182" fill="none" stroke="${green}" stroke-width="1.8"/>
 
-        <path d="M490 198 L490 227 L576 227" fill="none" stroke="${green}" stroke-width="2.2"/>
-        <text x="496" y="222" fill="${green}" font-size="10.5" font-weight="700">Saurischia</text>
-        <path d="M576 227 L576 212 L650 212" fill="none" stroke="${green}" stroke-width="1.8"/>
-        <path d="M576 227 L576 242 L650 242" fill="none" stroke="${green}" stroke-width="1.8"/>
+        <path d="M424 198 L424 227 L482 227" fill="none" stroke="${green}" stroke-width="2.2"/>
+        <text x="428" y="222" fill="${green}" font-size="10" font-weight="700">Saurischia</text>
+        <path d="M482 227 L482 212 L500 212" fill="none" stroke="${green}" stroke-width="1.8"/>
+        <path d="M482 227 L482 242 L500 242" fill="none" stroke="${green}" stroke-width="1.8"/>
 
         <!-- Fork junction dots -->
-        <circle cx="72" cy="120" r="3" fill="${trunk}"/>
-        <circle cx="156" cy="142" r="3" fill="${trunk}"/>
-        <circle cx="268" cy="156" r="3" fill="${trunk}"/>
-        <circle cx="394" cy="170" r="3" fill="${trunk}"/>
-        <circle cx="490" cy="198" r="3.5" fill="${green}"/>
+        <circle cx="66" cy="120" r="3" fill="${trunk}"/>
+        <circle cx="148" cy="142" r="3" fill="${trunk}"/>
+        <circle cx="236" cy="156" r="3" fill="${trunk}"/>
+        <circle cx="342" cy="170" r="3" fill="${trunk}"/>
+        <circle cx="424" cy="198" r="3.5" fill="${green}"/>
 
-        <!-- Clickable Branch Tip Labels -->
+        <!-- Clickable Branch Tip Labels (ample 415px width + dedicated badge column at x=984) -->
         <g class="clado-node-link" data-jump-clade="synapsida">
-          <text x="658" y="30" fill="${amber}" font-size="12" font-weight="700">Synapsida · Mammal relatives (Dimetrodon)</text>
-          <text x="930" y="30" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+          <text x="508" y="30" fill="${amber}" font-size="11.5" font-weight="700">Synapsida · Mammal relatives (Dimetrodon)</text>
+          <text x="984" y="30" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
         </g>
         <g class="clado-node-link" data-jump-clade="marine_reptiles">
-          <text x="658" y="60" fill="${amber}" font-size="12" font-weight="700">Marine Reptiles (Ichthyosaur, Plesiosaur, Mosasaur)</text>
-          <text x="930" y="60" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+          <text x="508" y="60" fill="${amber}" font-size="11.5" font-weight="700">Marine Reptiles (Ichthyosaur, Plesiosaur, Mosasaur)</text>
+          <text x="984" y="60" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
         </g>
         <g class="clado-node-link" data-jump-clade="pseudosuchia">
-          <text x="658" y="92" fill="${amber}" font-size="12" font-weight="700">Pseudosuchia · Croc line (DogCroc, Deinosuchus)</text>
-          <text x="930" y="92" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+          <text x="508" y="92" fill="${amber}" font-size="11.5" font-weight="700">Pseudosuchia · Croc line (DogCroc, Postosuchus, Deinosuchus)</text>
+          <text x="984" y="92" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
         </g>
         <g class="clado-node-link" data-jump-clade="pterosauria">
-          <text x="658" y="124" fill="${amber}" font-size="12" font-weight="700">Pterosauria · Skin-winged flyers (Pteranodon, Quetzalcoatlus)</text>
-          <text x="930" y="124" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+          <text x="508" y="124" fill="${amber}" font-size="11.5" font-weight="700">Pterosauria · Skin-winged flyers (Pteranodon, Quetzalcoatlus)</text>
+          <text x="984" y="124" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
         </g>
         <g class="clado-node-link" data-jump-clade="thyreophora">
-          <text x="658" y="160" fill="${green}" font-size="12" font-weight="700">Plated &amp; Armored (Stegosaurus, Ankylosaurus, Chuanqilong)</text>
+          <text x="508" y="160" fill="${green}" font-size="11.5" font-weight="700">Plated &amp; Armored (Stegosaurus, Ankylosaurus, Chuanqilong)</text>
         </g>
         <g class="clado-node-link" data-jump-clade="cerapoda">
-          <text x="658" y="186" fill="${green}" font-size="12" font-weight="700">Horned &amp; Duckbills (Triceratops, Kosmoceratops, Parasaurolophus)</text>
+          <text x="508" y="186" fill="${green}" font-size="11.5" font-weight="700">Horned &amp; Duckbills (Triceratops, Kosmoceratops, Parasaurolophus)</text>
         </g>
         <g class="clado-node-link" data-jump-clade="sauropodomorpha">
-          <text x="658" y="216" fill="${green}" font-size="12" font-weight="700">Long Necks / Sauropods (Brachiosaurus, Camarasaurus, Saltasaurus)</text>
+          <text x="508" y="216" fill="${green}" font-size="11.5" font-weight="700">Long Necks / Sauropods (Brachiosaurus, Camarasaurus, Saltasaurus)</text>
         </g>
         <g class="clado-node-link" data-jump-clade="theropoda">
-          <text x="658" y="246" fill="${green}" font-size="12" font-weight="700">Theropods → Raptors → Birds (T. rex, Spinosaurus, Confuciusornis)</text>
+          <text x="508" y="246" fill="${green}" font-size="11.5" font-weight="700">Theropods → Raptors → Birds (T. rex, Spinosaurus, Confuciusornis)</text>
         </g>
 
         ${bridgeSvg}
