@@ -1,185 +1,385 @@
 /**
- * Evolutionary Relatives Tree (Cladogram)
+ * Evolutionary Relatives Tree (True Branching Cladogram)
  * Kept intentionally separate from the visual quiz so parents and kids can see
  * that visual lookalikes (e.g. Spinosaurus vs. Dimetrodon, Saltasaurus vs. Ankylosaurus,
- * Pteranodon vs. Confuciusornis) are NOT close evolutionary relatives.
+ * Pteranodon vs. Confuciusornis) sit on distant branches of the evolutionary tree.
  */
 
-export const RELATIVES_TREE = [
-  {
-    id: 'amniotes-synapsida',
-    title: 'Synapsids (Early Mammal Relatives)',
-    subtitle: 'NOT dinosaurs — closer to you and dogs than to T. rex!',
-    isDinosaurBranch: false,
-    accent: 'non-dino',
-    branches: [
-      {
-        title: 'Sphenacodonts (Sail-backed Permian predators)',
-        note: 'Sprawling stance, differentiated teeth, tall neural-spine sail.',
-        animalIds: ['dimetrodon'],
-      },
-    ],
-  },
-  {
-    id: 'marine-reptiles',
-    title: 'Mesozoic Marine Reptiles',
-    subtitle: 'NOT dinosaurs — three separate reptile groups that returned to the sea',
-    isDinosaurBranch: false,
-    accent: 'non-dino',
-    branches: [
-      {
-        title: 'Ichthyosaurs (Fish-shaped swimmers)',
-        note: 'Evolved dolphin-like bodies and dorsal fins independently.',
-        animalIds: ['ichthyosaurus'],
-      },
-      {
-        title: 'Plesiosaurs & Pliosaurs (Four-paddle swimmers)',
-        note: 'Long-necked plesiosaurs and giant-headed pliosaurs.',
-        animalIds: ['plesiosaurus', 'kronosaurus'],
-      },
-      {
-        title: 'Mosasaurs (Giant sea lizards)',
-        note: 'True lizards (squamates) closely related to monitor lizards and snakes.',
-        animalIds: ['mosasaurus'],
-      },
-    ],
-  },
-  {
-    id: 'archosaur-croc-line',
-    title: 'Pseudosuchia (Crocodile Line)',
-    subtitle: 'NOT dinosaurs — cousins of dinosaurs that share an Archosaur ancestor',
-    isDinosaurBranch: false,
-    accent: 'non-dino',
-    branches: [
-      {
-        title: 'Upright Land Croc Relatives',
-        note: 'Walked with legs tucked under their bodies — easy to mistake for dinosaurs!',
-        animalIds: ['araripesuchus', 'postosuchus'],
-      },
-      {
-        title: 'Giant Crocodyliforms',
-        note: 'Sprawling amphibious ambush predators.',
-        animalIds: ['deinosuchus'],
-      },
-    ],
-  },
-  {
-    id: 'archosaur-pterosaurs',
-    title: 'Pterosaurs (Flying Reptiles)',
-    subtitle: 'NOT dinosaurs — closest flying cousins of dinosaurs, with stretched skin wings',
-    isDinosaurBranch: false,
-    accent: 'non-dino',
-    branches: [
-      {
-        title: 'Early Long-Tailed Pterosaurs',
-        note: 'Toothed jaws and long stiff tails (sometimes with a diamond tip vane).',
-        animalIds: ['dimorphodon', 'rhamphorhynchus'],
-      },
-      {
-        title: 'Later Short-Tailed Pterosaurs (Pterodactyloidea)',
-        note: 'Short tails, often huge wingspans and dramatic head crests or toothless beaks.',
-        animalIds: ['pteranodon', 'quetzalcoatlus', 'zhejiangopterus', 'anhanguera'],
-      },
-    ],
-  },
-  {
-    id: 'dinosaurs-ornithischia',
-    title: 'Dinosaurs · Ornithischia (Bird-Hipped Plant-Eaters)',
-    subtitle: 'True dinosaurs — includes horned, armored, plated, and duck-billed dinosaurs',
-    isDinosaurBranch: true,
-    accent: 'dino',
-    branches: [
-      {
-        title: 'Thyreophora: Plated & Armored Dinosaurs',
-        note: 'Stegosaurs (upright plates & tail spikes) and Ankylosaurs (flat skin armor).',
-        animalIds: ['stegosaurus', 'kentrosaurus', 'ankylosaurus', 'edmontonia', 'chuanqilong'],
-      },
-      {
-        title: 'Marginocephalia: Horned & Dome-Headed Dinosaurs',
-        note: 'Ceratopsians (neck shields and horns) and Pachycephalosaurs (thick skull domes).',
-        animalIds: ['triceratops', 'kosmoceratops', 'styracosaurus', 'chasmosaurus', 'pachyrhinosaurus', 'protoceratops', 'pachycephalosaurus'],
-      },
-      {
-        title: 'Ornithopoda: Duckbills & Beaked Plant-Eaters',
-        note: 'Iguanodonts, Australian ornithopods, and crested/flat-headed duckbills.',
-        animalIds: ['iguanodon', 'muttaburrasaurus', 'ouranosaurus', 'parasaurolophus', 'corythosaurus', 'lambeosaurus', 'edmontosaurus'],
-      },
-    ],
-  },
-  {
-    id: 'dinosaurs-sauropoda',
-    title: 'Dinosaurs · Sauropodomorpha (Long-Necked Dinosaurs)',
-    subtitle: 'True dinosaurs — includes armored titanosaurs like Saltasaurus (NOT close to Ankylosaurus!)',
-    isDinosaurBranch: true,
-    accent: 'dino',
-    branches: [
-      {
-        title: 'Early Two-Legged Long Necks',
-        note: 'Triassic ancestors of the giant four-legged sauropods.',
-        animalIds: ['plateosaurus'],
-      },
-      {
-        title: 'Diplodocids (Whip-Tailed Giants)',
-        note: 'Low narrow skulls and long whip-like tails.',
-        animalIds: ['diplodocus', 'apatosaurus'],
-      },
-      {
-        title: 'Macronarians & Titanosaurs',
-        note: 'Boxy-muzzled Camarasaurus, high-shouldered brachiosaurs, and armored Saltasaurus.',
-        animalIds: ['camarasaurus', 'brachiosaurus', 'giraffatitan', 'saltasaurus', 'argentinosaurus'],
-      },
-    ],
-  },
-  {
-    id: 'dinosaurs-theropoda',
-    title: 'Dinosaurs · Theropoda (Meat-Eaters, Raptors & Birds!)',
-    subtitle: 'True dinosaurs — birds like Confuciusornis (and modern birds!) evolved right inside this branch',
-    isDinosaurBranch: true,
-    accent: 'dino',
-    branches: [
-      {
-        title: 'Early & Horned Theropods',
-        note: 'Early predators, nose-horned Ceratosaurus, and bull-horned Carnotaurus.',
-        animalIds: ['coelophysis', 'dilophosaurus', 'ceratosaurus', 'carnotaurus'],
-      },
-      {
-        title: 'Spinosaurids & Big-Clawed Carnosaurs',
-        note: 'Fish-eating Spinosaurus/Baryonyx, Allosaurus, Giganotosaurus, and big-handed Australovenator.',
-        animalIds: ['spinosaurus', 'baryonyx', 'allosaurus', 'giganotosaurus', 'australovenator'],
-      },
-      {
-        title: 'Tyrannosaurs & Ostrich/Plant-Eating Theropods',
-        note: 'T. rex, fast toothless Gallimimus, pot-bellied Therizinosaurus, and Oviraptor.',
-        animalIds: ['tyrannosaurus', 'gallimimus', 'therizinosaurus', 'oviraptor'],
-      },
-      {
-        title: 'Paraves: Raptors & Early Birds (Living Dinosaurs!)',
-        note: 'Sickle-clawed raptors, four-winged Microraptor/Anchiornis, and true early birds.',
-        animalIds: ['velociraptor', 'deinonychus', 'microraptor', 'anchiornis', 'archaeopteryx', 'confuciusornis'],
-      },
-    ],
-  },
-];
+export const CLADOGRAM_ROOT = {
+  id: 'amniota',
+  name: 'Amniota',
+  common: 'Shelled-egg land vertebrates',
+  trait: 'Common ancestor of mammals, reptiles, crocodiles, pterosaurs, dinosaurs & birds',
+  kind: 'root',
+  children: [
+    {
+      id: 'synapsida',
+      name: 'Synapsida',
+      common: 'Early Mammal Relatives — NOT dinosaurs',
+      trait: 'Closer to modern mammals than to any dinosaur; lived in the Permian',
+      kind: 'non_dino',
+      children: [
+        {
+          id: 'sphenacodontia',
+          name: 'Sphenacodonts',
+          common: 'Sail-backed Permian predators',
+          trait: 'Four sprawling legs, tall neural-spine sail',
+          kind: 'non_dino',
+          animalIds: ['dimetrodon'],
+        },
+      ],
+    },
+    {
+      id: 'sauropsida',
+      name: 'Sauropsida',
+      common: 'Reptiles & Birds',
+      trait: 'Branches into marine reptiles, lizards, crocodiles, pterosaurs, and dinosaurs',
+      kind: 'root',
+      children: [
+        {
+          id: 'marine_reptiles',
+          name: 'Mesozoic Marine Reptiles',
+          common: 'Ocean reptiles — NOT dinosaurs',
+          trait: 'Three separate reptile lineages that adapted to sea life with flippers',
+          kind: 'non_dino',
+          children: [
+            {
+              id: 'ichthyosauria',
+              name: 'Ichthyosauria',
+              common: 'Fish-shaped swimmers',
+              trait: 'Streamlined dolphin-like body, dorsal fin, huge eyes',
+              kind: 'non_dino',
+              animalIds: ['ichthyosaurus'],
+            },
+            {
+              id: 'sauropterygia',
+              name: 'Plesiosaurs & Pliosaurs',
+              common: 'Four-paddle swimmers',
+              trait: 'Four large flippers (long-necked plesiosaurs & giant-headed pliosaurs)',
+              kind: 'non_dino',
+              animalIds: ['plesiosaurus', 'kronosaurus'],
+            },
+            {
+              id: 'mosasauridae',
+              name: 'Mosasaurs (Squamata)',
+              common: 'Giant sea lizards',
+              trait: 'True lizards closely related to monitor lizards and snakes',
+              kind: 'non_dino',
+              animalIds: ['mosasaurus'],
+            },
+          ],
+        },
+        {
+          id: 'archosauria',
+          name: 'Archosauria',
+          common: 'Ruling reptiles',
+          trait: 'Splits into the Crocodile line (Pseudosuchia) and the Bird/Dinosaur line',
+          kind: 'root',
+          children: [
+            {
+              id: 'pseudosuchia',
+              name: 'Pseudosuchia',
+              common: 'Crocodile Line — NOT dinosaurs',
+              trait: 'Cousins of dinosaurs; several extinct crocs walked upright on land',
+              kind: 'non_dino',
+              children: [
+                {
+                  id: 'upright_crocs',
+                  name: 'Upright Land Croc Relatives',
+                  common: 'Legs tucked under body',
+                  trait: 'Evolved upright posture independently of dinosaurs',
+                  kind: 'non_dino',
+                  animalIds: ['araripesuchus', 'postosuchus'],
+                },
+                {
+                  id: 'giant_crocs',
+                  name: 'Giant Crocodyliforms',
+                  common: 'Sprawling ambush predators',
+                  trait: 'Low armored body, broad crushing jaws',
+                  kind: 'non_dino',
+                  animalIds: ['deinosuchus'],
+                },
+              ],
+            },
+            {
+              id: 'avemetatarsalia',
+              name: 'Avemetatarsalia',
+              common: 'Bird-line archosaurs',
+              trait: 'Splits into flying Pterosaurs and true Dinosaurs',
+              kind: 'root',
+              children: [
+                {
+                  id: 'pterosauria',
+                  name: 'Pterosauria',
+                  common: 'Flying Reptiles — NOT dinosaurs',
+                  trait: 'Stretched-skin wing supported by one ultra-long fourth finger',
+                  kind: 'non_dino',
+                  children: [
+                    {
+                      id: 'early_pterosaurs',
+                      name: 'Early Long-Tailed Pterosaurs',
+                      common: 'Jurassic toothed flyers',
+                      trait: 'Long stiff tails (sometimes tipped with a diamond vane) and teeth',
+                      kind: 'non_dino',
+                      animalIds: ['dimorphodon', 'rhamphorhynchus'],
+                    },
+                    {
+                      id: 'pterodactyloidea',
+                      name: 'Short-Tailed Pterosaurs (Pterodactyloidea)',
+                      common: 'Cretaceous crested & giant flyers',
+                      trait: 'Very short tails, often toothless beaks or large head crests',
+                      kind: 'non_dino',
+                      animalIds: ['pteranodon', 'quetzalcoatlus', 'zhejiangopterus', 'anhanguera'],
+                    },
+                  ],
+                },
+                {
+                  id: 'dinosauria',
+                  name: 'Dinosauria',
+                  common: 'TRUE DINOSAURS (including Birds)',
+                  trait: 'Upright legs tucked straight under an open hip socket',
+                  kind: 'dino',
+                  children: [
+                    {
+                      id: 'ornithischia',
+                      name: 'Ornithischia',
+                      common: 'Bird-Hipped Plant-Eaters',
+                      trait: 'Beaked plant-eaters: armored, plated, horned, dome-headed & duckbills',
+                      kind: 'dino',
+                      children: [
+                        {
+                          id: 'thyreophora',
+                          name: 'Thyreophora',
+                          common: 'Plated & Armored Dinosaurs',
+                          trait: 'Bony armor plates or spikes',
+                          kind: 'dino',
+                          children: [
+                            {
+                              id: 'stegosauria',
+                              name: 'Stegosauria',
+                              common: 'Upright back plates & tail spikes',
+                              trait: 'Vertical plates/spikes along the spine; no tail club',
+                              kind: 'dino',
+                              animalIds: ['stegosaurus', 'kentrosaurus'],
+                            },
+                            {
+                              id: 'ankylosauria',
+                              name: 'Ankylosauria',
+                              common: 'Flat skin armor ("tank" dinosaurs)',
+                              trait: 'Wide low armored body; some with tail clubs or shoulder spikes',
+                              kind: 'dino',
+                              animalIds: ['ankylosaurus', 'edmontonia', 'chuanqilong'],
+                            },
+                          ],
+                        },
+                        {
+                          id: 'cerapoda',
+                          name: 'Cerapoda',
+                          common: 'Horned, Dome-Headed & Duckbill Dinosaurs',
+                          trait: 'Splits into Marginocephalia and Ornithopoda',
+                          kind: 'dino',
+                          children: [
+                            {
+                              id: 'marginocephalia',
+                              name: 'Marginocephalia',
+                              common: 'Head shields, horns & skull domes',
+                              trait: 'Bony shelf or thick dome at the back of the skull',
+                              kind: 'dino',
+                              children: [
+                                {
+                                  id: 'ceratopsia',
+                                  name: 'Ceratopsia',
+                                  common: 'Horned & frilled dinosaurs',
+                                  trait: 'Parrot-like beak, neck shield, brow/nose horns',
+                                  kind: 'dino',
+                                  animalIds: ['triceratops', 'kosmoceratops', 'styracosaurus', 'chasmosaurus', 'pachyrhinosaurus', 'protoceratops'],
+                                },
+                                {
+                                  id: 'pachycephalosauria',
+                                  name: 'Pachycephalosauria',
+                                  common: 'Dome-headed dinosaurs',
+                                  trait: 'Two legs, bowling-ball thick skull dome',
+                                  kind: 'dino',
+                                  animalIds: ['pachycephalosaurus'],
+                                },
+                              ],
+                            },
+                            {
+                              id: 'ornithopoda',
+                              name: 'Ornithopoda',
+                              common: 'Beaked Plant-Eaters & Duckbills',
+                              trait: 'Chewing plant-eaters without armor or neck frills',
+                              kind: 'dino',
+                              children: [
+                                {
+                                  id: 'iguanodontia',
+                                  name: 'Iguanodontians',
+                                  common: 'Early large beaked plant-eaters',
+                                  trait: 'Thumb spikes, snout bumps, or back sails',
+                                  kind: 'dino',
+                                  animalIds: ['iguanodon', 'muttaburrasaurus', 'ouranosaurus'],
+                                },
+                                {
+                                  id: 'hadrosauridae',
+                                  name: 'Hadrosauridae (Duckbills)',
+                                  common: 'Crested & flat-headed duckbills',
+                                  trait: 'Wide duck-like beak; hollow tube, helmet, or hatchet crests',
+                                  kind: 'dino',
+                                  animalIds: ['parasaurolophus', 'corythosaurus', 'lambeosaurus', 'edmontosaurus'],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                    {
+                      id: 'saurischia',
+                      name: 'Saurischia',
+                      common: 'Lizard-Hipped Dinosaurs',
+                      trait: 'Splits into Long-Necked Sauropods and Two-Legged Theropods (including Birds)',
+                      kind: 'dino',
+                      children: [
+                        {
+                          id: 'sauropodomorpha',
+                          name: 'Sauropodomorpha',
+                          common: 'Long-Necked Dinosaurs',
+                          trait: 'Long necks, small heads; includes independently armored titanosaurs',
+                          kind: 'dino',
+                          children: [
+                            {
+                              id: 'prosauropoda',
+                              name: 'Early Two-Legged Long Necks',
+                              common: 'Triassic precursors',
+                              trait: 'Grasping hands with thumb claws',
+                              kind: 'dino',
+                              animalIds: ['plateosaurus'],
+                            },
+                            {
+                              id: 'diplodocoidea',
+                              name: 'Diplodocids',
+                              common: 'Whip-tailed giants',
+                              trait: 'Low narrow sloped heads and long whip-like tails',
+                              kind: 'dino',
+                              animalIds: ['diplodocus', 'apatosaurus'],
+                            },
+                            {
+                              id: 'macronaria',
+                              name: 'Macronarians & Titanosaurs',
+                              common: 'Boxy heads, high shoulders & armored long necks',
+                              trait: 'Thicker tapering tails; Saltasaurus evolved flat skin armor independently!',
+                              kind: 'dino',
+                              animalIds: ['camarasaurus', 'brachiosaurus', 'giraffatitan', 'saltasaurus', 'argentinosaurus'],
+                            },
+                          ],
+                        },
+                        {
+                          id: 'theropoda',
+                          name: 'Theropoda',
+                          common: 'Meat-Eaters, Raptors & Birds',
+                          trait: 'Hollow bones, three-toed feet; birds evolved directly inside this branch',
+                          kind: 'dino',
+                          children: [
+                            {
+                              id: 'early_horned_theropods',
+                              name: 'Early & Horned Theropods',
+                              common: 'Ceratosaurs & Abelisaurids',
+                              trait: 'Slender early hunters plus nose-horned & brow-horned predators',
+                              kind: 'dino',
+                              animalIds: ['coelophysis', 'dilophosaurus', 'ceratosaurus', 'carnotaurus'],
+                            },
+                            {
+                              id: 'tetanurae_carnosaurs',
+                              name: 'Spinosaurids, Carnosaurs & Megaraptorans',
+                              common: 'Fish-eaters & big-handed hunters',
+                              trait: 'Croc-snouted sail-backs, eye-bumped giants, and giant hand claws',
+                              kind: 'dino',
+                              animalIds: ['spinosaurus', 'baryonyx', 'allosaurus', 'giganotosaurus', 'australovenator'],
+                            },
+                            {
+                              id: 'coelurosauria',
+                              name: 'Coelurosauria',
+                              common: 'Tyrannosaurs, Feathered Theropods & Birds',
+                              trait: 'Feathers become widespread across this entire lineage',
+                              kind: 'dino',
+                              children: [
+                                {
+                                  id: 'tyrannosaurs_misc',
+                                  name: 'Tyrannosaurs, Ostrich-Mimics & Therizinosaurs',
+                                  common: 'Big-headed apex hunters & beaked plant/omnivore theropods',
+                                  trait: 'Huge 2-fingered T. rex alongside toothless feathered relatives',
+                                  kind: 'dino',
+                                  animalIds: ['tyrannosaurus', 'gallimimus', 'therizinosaurus', 'oviraptor'],
+                                },
+                                {
+                                  id: 'paraves',
+                                  name: 'Paraves',
+                                  common: 'Raptors & True Birds',
+                                  trait: 'Sickle toe claws, wing feathers, and powered flight',
+                                  kind: 'dino',
+                                  children: [
+                                    {
+                                      id: 'dromaeosaurs',
+                                      name: 'Raptors & Four-Winged Paravians',
+                                      common: 'Raised sickle toe claws & leg wings',
+                                      trait: 'Agile feathered hunters; Microraptor & Anchiornis had leg wings',
+                                      kind: 'dino',
+                                      animalIds: ['velociraptor', 'deinonychus', 'microraptor', 'anchiornis'],
+                                    },
+                                    {
+                                      id: 'avialae',
+                                      name: 'Avialae — Birds (Living Dinosaurs!)',
+                                      common: 'Early birds are true dinosaurs',
+                                      trait: 'Feathered flight wings; Confuciusornis had a toothless beak & ribbon tail feathers',
+                                      kind: 'dino',
+                                      animalIds: ['archaeopteryx', 'confuciusornis'],
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 export const LOOKALIKE_CONTRASTS = [
   {
+    id: 'sail',
     pair: ['spinosaurus', 'dimetrodon'],
+    label: 'Spinosaurus ↔ Dimetrodon',
     headline: 'Both have giant sails — 180 million years apart!',
-    explanation: 'Spinosaurus was a Cretaceous dinosaur; Dimetrodon was a Permian mammal relative that went extinct before dinosaurs even existed.',
+    explanation: 'Spinosaurus was a Cretaceous dinosaur (Theropoda); Dimetrodon was a Permian mammal relative (Synapsida) that went extinct before dinosaurs existed.',
   },
   {
+    id: 'armor',
     pair: ['saltasaurus', 'ankylosaurus'],
+    label: 'Saltasaurus ↔ Ankylosaurus',
     headline: 'Both have bony armor in their skin — totally different branches!',
-    explanation: 'Saltasaurus is a long-necked sauropod that evolved skin armor completely independently from Ankylosaurus.',
+    explanation: 'Saltasaurus is a long-necked sauropod (Saurischia) that evolved skin armor completely independently from Ankylosaurus (Ornithischia).',
   },
   {
+    id: 'flight',
     pair: ['pteranodon', 'confuciusornis'],
+    label: 'Pteranodon ↔ Confuciusornis',
     headline: 'Both flew — only one is a dinosaur!',
-    explanation: 'Confuciusornis is an early bird (a true feathered dinosaur); Pteranodon is a skin-winged pterosaur, a flying cousin outside Dinosauria.',
+    explanation: 'Confuciusornis is an early bird inside Theropoda (a true feathered dinosaur); Pteranodon is a skin-winged pterosaur outside Dinosauria.',
   },
   {
+    id: 'upright',
     pair: ['araripesuchus', 'velociraptor'],
-    headline: 'Both walked with legs tucked under the body!',
-    explanation: 'Araripesuchus ("DogCroc") evolved an upright stance inside the crocodile line, completely separate from dinosaurs.',
+    label: 'DogCroc ↔ Velociraptor',
+    headline: 'Both walked upright with legs tucked under the body!',
+    explanation: 'Araripesuchus ("DogCroc") evolved upright legs inside the crocodile line (Pseudosuchia), separate from dinosaurs.',
   },
 ];

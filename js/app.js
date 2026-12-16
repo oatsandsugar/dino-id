@@ -6,7 +6,7 @@
 import { ANIMALS, ANIMALS_BY_ID } from './data/animals.js';
 import { QUESTIONS } from './data/questions.js';
 import { MEDIA_ENTRIES } from './data/media.js';
-import { RELATIVES_TREE, LOOKALIKE_CONTRASTS } from './data/relatives.js';
+import { CLADOGRAM_ROOT, LOOKALIKE_CONTRASTS } from './data/relatives.js';
 import { BLIND_TESTS } from './data/blind-tests-data.js';
 import { evaluateSession, MAX_LEVELS } from './engine.js';
 import { getIllustration } from './illustrations.js';
@@ -27,6 +27,7 @@ const state = {
     toothShape: 'all',
   },
   mediaSearch: '',
+  activeContrastId: null,
 };
 
 function init() {
@@ -575,88 +576,272 @@ function renderCatalogTable() {
 }
 
 // =========================================================================
-// TAB 3: EVOLUTIONARY RELATIVES TREE — FLAT MCMASTER DIRECTORY INDEX
+// TAB 3: EVOLUTIONARY RELATIVES TREE — TRUE BRANCHING CLADOGRAM
 // =========================================================================
+function countCladeAnimals(node) {
+  let total = (node.animalIds || []).length;
+  for (const child of node.children || []) {
+    total += countCladeAnimals(child);
+  }
+  return total;
+}
+
+function renderCladogramSchematic(activeContrast) {
+  // Clean horizontal orthogonal McMaster-style engineering schematic of the major forks
+  const bridge = activeContrast?.id || null;
+  const amber = '#8c4600';
+  const green = '#006633';
+  const ink = '#333333';
+  const trunk = '#8a8a8a';
+
+  // Coordinates of major tips on the right (x=720)
+  // y=26  Synapsida (Dimetrodon)
+  // y=56  Marine Reptiles (Ichthyosaur, Plesiosaur, Mosasaur)
+  // y=88  Pseudosuchia (DogCroc, Postosuchus, Deinosuchus)
+  // y=120 Pterosauria (Pteranodon, Quetzalcoatlus, Dimorphodon…)
+  // y=156 Ornithischia -> Thyreophora (Stegosaurus, Ankylosaurus…)
+  // y=182 Ornithischia -> Cerapoda (Triceratops, Parasaurolophus…)
+  // y=212 Saurischia   -> Sauropodomorpha (Brachiosaurus, Saltasaurus…)
+  // y=242 Saurischia   -> Theropoda -> Paraves -> Birds (T. rex, Spinosaurus, Velociraptor, Confuciusornis…)
+
+  let bridgeSvg = '';
+  if (bridge === 'sail') {
+    bridgeSvg = `
+      <path d="M936 26 C970 26, 970 242, 936 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="955" y="138" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Sail lookalikes</text>
+    `;
+  } else if (bridge === 'armor') {
+    bridgeSvg = `
+      <path d="M936 156 C968 156, 968 212, 936 212" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="955" y="188" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Skin armor lookalikes</text>
+    `;
+  } else if (bridge === 'flight') {
+    bridgeSvg = `
+      <path d="M936 120 C970 120, 970 242, 936 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="955" y="185" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Flying lookalikes</text>
+    `;
+  } else if (bridge === 'upright') {
+    bridgeSvg = `
+      <path d="M936 88 C970 88, 970 242, 936 242" fill="none" stroke="${amber}" stroke-width="2" stroke-dasharray="5 3"/>
+      <text x="955" y="168" text-anchor="end" fill="${amber}" font-size="10.5" font-weight="700">Upright-stance lookalikes</text>
+    `;
+  }
+
+  return `
+    <div class="cladogram-schematic-wrap">
+      <div class="cladogram-schematic-caption">
+        <span><strong>OVERVIEW CLADOGRAM</strong> · Click any branch label to jump directly to that lineage in the tree below</span>
+        <span><span style="color:${green};font-weight:700;">━ True Dinosaurs (incl. Birds)</span> &nbsp;|&nbsp; <span style="color:${amber};font-weight:700;">━ Not Dinosaurs</span></span>
+      </div>
+      <svg viewBox="0 0 980 264" class="cladogram-svg" role="img" aria-label="Evolutionary branching cladogram from Amniota to Dinosaurs and non-dinosaur reptiles">
+        <!-- Root Amniota -->
+        <line x1="12" y1="120" x2="72" y2="120" stroke="${trunk}" stroke-width="2"/>
+        <text x="12" y="112" fill="${ink}" font-size="11" font-weight="700">Amniota</text>
+
+        <!-- Amniota fork: Synapsida (top) vs Sauropsida (bottom) -->
+        <path d="M72 120 L72 26 L650 26" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M72 120 L72 142 L156 142" fill="none" stroke="${trunk}" stroke-width="2"/>
+        <text x="80" y="136" fill="${ink}" font-size="10.5" font-weight="700">Sauropsida (Reptiles)</text>
+
+        <!-- Sauropsida fork: Marine Reptiles vs Archosauria -->
+        <path d="M156 142 L156 56 L650 56" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M156 142 L156 156 L268 156" fill="none" stroke="${trunk}" stroke-width="2"/>
+        <text x="164" y="150" fill="${ink}" font-size="10.5" font-weight="700">Archosauria</text>
+
+        <!-- Archosauria fork: Pseudosuchia (Croc line) vs Avemetatarsalia -->
+        <path d="M268 156 L268 88 L650 88" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M268 156 L268 170 L394 170" fill="none" stroke="${trunk}" stroke-width="2"/>
+        <text x="276" y="164" fill="${ink}" font-size="10.5" font-weight="700">Avemetatarsalia</text>
+
+        <!-- Avemetatarsalia fork: Pterosauria vs Dinosauria -->
+        <path d="M394 170 L394 120 L650 120" fill="none" stroke="${amber}" stroke-width="1.8"/>
+        <path d="M394 170 L394 198 L490 198" fill="none" stroke="${green}" stroke-width="2.5"/>
+        <rect x="401" y="182" width="82" height="14" fill="#eef6f1"/>
+        <text x="404" y="193" fill="${green}" font-size="11" font-weight="700">DINOSAURIA</text>
+
+        <!-- Dinosauria fork: Ornithischia vs Saurischia -->
+        <path d="M490 198 L490 169 L576 169" fill="none" stroke="${green}" stroke-width="2.2"/>
+        <text x="496" y="164" fill="${green}" font-size="10.5" font-weight="700">Ornithischia</text>
+        <path d="M576 169 L576 156 L650 156" fill="none" stroke="${green}" stroke-width="1.8"/>
+        <path d="M576 169 L576 182 L650 182" fill="none" stroke="${green}" stroke-width="1.8"/>
+
+        <path d="M490 198 L490 227 L576 227" fill="none" stroke="${green}" stroke-width="2.2"/>
+        <text x="496" y="222" fill="${green}" font-size="10.5" font-weight="700">Saurischia</text>
+        <path d="M576 227 L576 212 L650 212" fill="none" stroke="${green}" stroke-width="1.8"/>
+        <path d="M576 227 L576 242 L650 242" fill="none" stroke="${green}" stroke-width="1.8"/>
+
+        <!-- Fork junction dots -->
+        <circle cx="72" cy="120" r="3" fill="${trunk}"/>
+        <circle cx="156" cy="142" r="3" fill="${trunk}"/>
+        <circle cx="268" cy="156" r="3" fill="${trunk}"/>
+        <circle cx="394" cy="170" r="3" fill="${trunk}"/>
+        <circle cx="490" cy="198" r="3.5" fill="${green}"/>
+
+        <!-- Clickable Branch Tip Labels -->
+        <g class="clado-node-link" data-jump-clade="synapsida">
+          <text x="658" y="30" fill="${amber}" font-size="12" font-weight="700">Synapsida · Mammal relatives (Dimetrodon)</text>
+          <text x="930" y="30" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+        </g>
+        <g class="clado-node-link" data-jump-clade="marine_reptiles">
+          <text x="658" y="60" fill="${amber}" font-size="12" font-weight="700">Marine Reptiles (Ichthyosaur, Plesiosaur, Mosasaur)</text>
+          <text x="930" y="60" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+        </g>
+        <g class="clado-node-link" data-jump-clade="pseudosuchia">
+          <text x="658" y="92" fill="${amber}" font-size="12" font-weight="700">Pseudosuchia · Croc line (DogCroc, Deinosuchus)</text>
+          <text x="930" y="92" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+        </g>
+        <g class="clado-node-link" data-jump-clade="pterosauria">
+          <text x="658" y="124" fill="${amber}" font-size="12" font-weight="700">Pterosauria · Skin-winged flyers (Pteranodon, Quetzalcoatlus)</text>
+          <text x="930" y="124" text-anchor="end" fill="${amber}" font-size="10" font-family="monospace">NOT DINO</text>
+        </g>
+        <g class="clado-node-link" data-jump-clade="thyreophora">
+          <text x="658" y="160" fill="${green}" font-size="12" font-weight="700">Plated &amp; Armored (Stegosaurus, Ankylosaurus, Chuanqilong)</text>
+        </g>
+        <g class="clado-node-link" data-jump-clade="cerapoda">
+          <text x="658" y="186" fill="${green}" font-size="12" font-weight="700">Horned &amp; Duckbills (Triceratops, Kosmoceratops, Parasaurolophus)</text>
+        </g>
+        <g class="clado-node-link" data-jump-clade="sauropodomorpha">
+          <text x="658" y="216" fill="${green}" font-size="12" font-weight="700">Long Necks / Sauropods (Brachiosaurus, Camarasaurus, Saltasaurus)</text>
+        </g>
+        <g class="clado-node-link" data-jump-clade="theropoda">
+          <text x="658" y="246" fill="${green}" font-size="12" font-weight="700">Theropods → Raptors → Birds (T. rex, Spinosaurus, Confuciusornis)</text>
+        </g>
+
+        ${bridgeSvg}
+      </svg>
+    </div>
+  `;
+}
+
+function renderTreeNode(node, highlightedIds, depth = 0) {
+  const count = countCladeAnimals(node);
+  const branchClass = node.kind === 'dino' ? 'branch-dino' : node.kind === 'non_dino' ? 'branch-non_dino' : '';
+  const summaryKindClass = node.kind === 'dino' ? 'kind-dino' : node.kind === 'non_dino' ? 'kind-non_dino' : '';
+
+  const childrenHtml = (node.children || [])
+    .map((child) => `<li class="tree-li">${renderTreeNode(child, highlightedIds, depth + 1)}</li>`)
+    .join('');
+
+  const leavesHtml = (node.animalIds || [])
+    .map((id) => {
+      const a = ANIMALS_BY_ID[id];
+      if (!a) return '';
+      const isHi = highlightedIds.has(a.id);
+      return `
+        <li class="tree-leaf">
+          <button type="button" class="tree-leaf-btn ${isHi ? 'is-highlighted' : ''}" data-inspect-animal="${escapeHtml(a.id)}" id="tree-animal-${escapeHtml(a.id)}">
+            <span class="tree-leaf-thumb">${getIllustration(a.svgType)}</span>
+            <span class="tree-leaf-name">${escapeHtml(a.name)}</span>
+            <span class="mono-code">${escapeHtml(a.catalogCode)}</span>
+            <span class="tree-leaf-era">· ${escapeHtml(a.era)}</span>
+            ${!a.isDinosaur ? '<span class="tree-leaf-badge">Not a dinosaur</span>' : ''}
+          </button>
+        </li>
+      `;
+    })
+    .join('');
+
+  return `
+    <details class="tree-details" id="clade-${escapeHtml(node.id)}" data-depth="${depth}" open>
+      <summary class="tree-summary ${summaryKindClass}">
+        <span class="tree-caret" aria-hidden="true"></span>
+        <span class="tree-clade-name">${escapeHtml(node.name)}</span>
+        <span class="tree-clade-common">— ${escapeHtml(node.common)}</span>
+        <span class="tree-clade-trait">(${escapeHtml(node.trait)})</span>
+        <span class="tree-count">${count}</span>
+      </summary>
+      ${childrenHtml ? `<ul class="tree-ul ${branchClass}">${childrenHtml}</ul>` : ''}
+      ${leavesHtml ? `<ul class="tree-leaves ${branchClass}">${leavesHtml}</ul>` : ''}
+    </details>
+  `;
+}
+
 function renderRelatives() {
   const container = document.getElementById('relatives-content');
+  const activeContrast = LOOKALIKE_CONTRASTS.find((c) => c.id === state.activeContrastId) || null;
+  const highlightedIds = new Set(activeContrast ? activeContrast.pair : []);
 
-  const contrastRows = LOOKALIKE_CONTRASTS.map((c) => {
-    const [a1, a2] = c.pair.map((id) => ANIMALS_BY_ID[id]);
-    return `
-      <tr>
-        <td style="white-space:nowrap;">
-          <button type="button" class="row-link" data-inspect-animal="${escapeHtml(a1.id)}">${escapeHtml(a1.commonName)}</button>
-          vs.
-          <button type="button" class="row-link" data-inspect-animal="${escapeHtml(a2.id)}">${escapeHtml(a2.commonName)}</button>
-        </td>
-        <td><strong>${escapeHtml(c.headline)}</strong></td>
-        <td>${escapeHtml(c.explanation)}</td>
-      </tr>
-    `;
-  }).join('');
-
-  const sectionsHtml = RELATIVES_TREE.map(
-    (clade) => `
-    <section class="clade-section">
-      <div class="clade-header ${clade.isDinosaurBranch ? '' : 'is-non-dino'}">
-        <h3>${escapeHtml(clade.title)}</h3>
-        <span class="clade-sub">${escapeHtml(clade.subtitle)}</span>
-      </div>
-      <div class="dir-columns">
-        ${clade.branches
-          .map(
-            (b) => `
-          <div class="dir-col">
-            <h4>${escapeHtml(b.title)}</h4>
-            <p class="dir-note">${escapeHtml(b.note)}</p>
-            <ul class="dir-list">
-              ${b.animalIds
-                .map((id) => {
-                  const a = ANIMALS_BY_ID[id];
-                  if (!a) return '';
-                  return `
-                    <li>
-                      <button type="button" class="dir-item-btn" data-inspect-animal="${escapeHtml(a.id)}">
-                        <span class="dir-thumb">${getIllustration(a.svgType)}</span>
-                        <span class="dir-item-name">${escapeHtml(a.name)}</span>
-                        <span class="dir-item-meta">${escapeHtml(a.catalogCode)}</span>
-                      </button>
-                    </li>
-                  `;
-                })
-                .join('')}
-            </ul>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
-    </section>
-  `
+  const contrastButtons = LOOKALIKE_CONTRASTS.map(
+    (c) =>
+      `<button type="button" class="contrast-btn ${c.id === state.activeContrastId ? 'is-active' : ''}" data-contrast-id="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`
   ).join('');
+
+  const calloutHtml = activeContrast
+    ? `
+      <div class="contrast-callout">
+        <div><strong>${escapeHtml(activeContrast.headline)}</strong> ${escapeHtml(activeContrast.explanation)}</div>
+        <button type="button" class="btn-link" id="btn-clear-contrast">Clear highlight</button>
+      </div>
+    `
+    : '';
 
   container.innerHTML = `
     <div class="page-intro">
-      <h2>Evolutionary Relatives Directory</h2>
-      <p>Organized by true evolutionary lineage — separate from the visual quiz so lookalikes on a toy shelf aren’t mistaken for close relatives. Click any specimen for its datasheet.</p>
+      <h2>Evolutionary Relatives Tree (Cladogram)</h2>
+      <p>Follow the branching lines from shared ancestors to each species. Toggle a lookalike pair below to see how far apart visual lookalikes actually sit on the family tree.</p>
     </div>
 
-    <h3 class="section-heading">Common Lookalikes That Are Not Close Relatives</h3>
-    <div style="overflow-x:auto;">
-      <table class="spec-table">
-        <thead>
-          <tr>
-            <th>Pair</th>
-            <th>Why They Look Alike</th>
-            <th>Actual Relationship</th>
-          </tr>
-        </thead>
-        <tbody>${contrastRows}</tbody>
-      </table>
+    <div class="cladogram-controls">
+      <div class="cladogram-control-group">
+        <span class="toolbar-label">Highlight lookalike pair:</span>
+        ${contrastButtons}
+      </div>
+      <div class="cladogram-control-group">
+        <button type="button" class="btn-link" id="btn-tree-expand">Expand all</button>
+        <span class="sep">|</span>
+        <button type="button" class="btn-link" id="btn-tree-collapse">Collapse to major groups</button>
+      </div>
     </div>
 
-    ${sectionsHtml}
+    ${calloutHtml}
+    ${renderCladogramSchematic(activeContrast)}
+
+    <div class="tree-root">
+      <ul class="tree-ul is-top">
+        <li class="tree-li">${renderTreeNode(CLADOGRAM_ROOT, highlightedIds, 0)}</li>
+      </ul>
+    </div>
   `;
+
+  container.querySelectorAll('[data-contrast-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.contrastId;
+      state.activeContrastId = state.activeContrastId === id ? null : id;
+      renderRelatives();
+    });
+  });
+
+  container.querySelector('#btn-clear-contrast')?.addEventListener('click', () => {
+    state.activeContrastId = null;
+    renderRelatives();
+  });
+
+  container.querySelector('#btn-tree-expand').addEventListener('click', () => {
+    container.querySelectorAll('.tree-details').forEach((d) => {
+      d.open = true;
+    });
+  });
+
+  container.querySelector('#btn-tree-collapse').addEventListener('click', () => {
+    container.querySelectorAll('.tree-details').forEach((d) => {
+      const depth = Number(d.dataset.depth);
+      d.open = depth <= 2;
+    });
+  });
+
+  container.querySelectorAll('[data-jump-clade]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const target = document.getElementById(`clade-${el.dataset.jumpClade}`);
+      if (!target) return;
+      // Ensure target and its ancestors are expanded
+      let cur = target;
+      while (cur) {
+        if (cur.tagName === 'DETAILS') cur.open = true;
+        cur = cur.parentElement;
+      }
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
   container.querySelectorAll('[data-inspect-animal]').forEach((el) => {
     el.addEventListener('click', () => openSpecModal(el.dataset.inspectAnimal));
