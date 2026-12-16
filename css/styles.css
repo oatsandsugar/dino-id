@@ -632,6 +632,10 @@ a:hover {
   white-space: nowrap;
 }
 
+.spec-table td.mono-code {
+  white-space: nowrap;
+}
+
 .spec-table tbody tr:hover {
   background: var(--hover);
 }
