@@ -6,7 +6,7 @@
 import { ANIMALS, ANIMALS_BY_ID } from './data/animals.js';
 import { QUESTIONS } from './data/questions.js';
 import { MEDIA_ENTRIES } from './data/media.js';
-import { CLADOGRAM_ROOT, LOOKALIKE_CONTRASTS } from './data/relatives.js';
+import { CLADOGRAM_ROOT, LOOKALIKE_CONTRASTS } from './data/relatives.js?v=4';
 import { BLIND_TESTS } from './data/blind-tests-data.js';
 import { evaluateSession, MAX_LEVELS } from './engine.js';
 import { getIllustration } from './illustrations.js';
