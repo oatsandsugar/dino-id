@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>dino-id.com — Illustrated Prehistoric Toy Identifier</title>
   <meta name="description" content="A McMaster-Carr–inspired illustrated visual key to identify dinosaur and prehistoric reptile toys without needing anatomy jargon." />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=2" />
 </head>
 <body>
   <header class="site-header">
@@ -57,7 +57,9 @@
 
       <div class="identify-layout">
         <!-- Left/Main: Current Question Card Grid -->
-        <div class="question-pane" id="question-pane"></div>
+        <div class="question-pane" id="question-pane">
+          <p class="mono-code" id="boot-status">Loading illustrated catalog…</p>
+        </div>
 
         <!-- Right/Bottom: Live Current Best Match + Visual Lookalikes -->
         <aside class="match-pane" id="match-pane" aria-live="polite"></aside>
@@ -76,7 +78,7 @@
               <input type="search" id="catalog-search" class="catalog-search" placeholder="Search name, museum, fossil site, clue (e.g. Utah, Berlin, horn, sail)…" />
             </div>
             <div class="catalog-meta">
-              <span id="catalog-showing">Showing 48 of 48</span>
+              <span id="catalog-showing">Showing 60 of 60</span>
               <button type="button" class="btn-utility" id="btn-clear-filters" hidden>Clear Filters</button>
             </div>
           </div>
@@ -128,6 +130,49 @@
     </div>
   </footer>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2"></script>
+  <script>
+    (function () {
+      function showBootError(msg) {
+        var pane = document.getElementById('question-pane');
+        if (!pane || window.__DINO_ID_BOOTED__) return;
+        pane.innerHTML =
+          '<div class="caution-box" style="margin:0;">' +
+          '<strong>App failed to initialize</strong>' +
+          '<div>' + msg + '</div>' +
+          '<div id="sw-check" style="margin-top:8px;"></div>' +
+          '</div>';
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            if (regs.length > 0) {
+              var el = document.getElementById('sw-check');
+              if (el) {
+                el.innerHTML =
+                  'Detected ' + regs.length + ' stale Service Worker(s) on this localhost port (from another project). ' +
+                  '<button type="button" class="btn-primary" id="btn-clear-sw" style="margin-left:6px;">Clear Service Worker &amp; Reload</button>';
+                document.getElementById('btn-clear-sw').addEventListener('click', function () {
+                  Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+                    location.reload();
+                  });
+                });
+              }
+            }
+          });
+        }
+      }
+      window.addEventListener('error', function (e) {
+        showBootError('Script error: ' + (e.message || 'Could not load js/app.js (open DevTools Console for details).'));
+      });
+      setTimeout(function () {
+        if (!window.__DINO_ID_BOOTED__) {
+          if (location.protocol === 'file:') {
+            showBootError('ES modules cannot run over file://. Serve this folder with <code>python3 -m http.server 8080</code> and open <code>http://localhost:8080</code>.');
+          } else {
+            showBootError('<code>js/app.js</code> did not execute. Check DevTools Console/Network for blocked scripts, cached assets, or a stale Service Worker on this port.');
+          }
+        }
+      }, 1500);
+    })();
+  </script>
 </body>
 </html>

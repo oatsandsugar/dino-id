@@ -872,4 +872,13 @@ function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
-init();
+try {
+  init();
+  window.__DINO_ID_BOOTED__ = true;
+} catch (err) {
+  console.error('dino-id init error:', err);
+  const pane = document.getElementById('question-pane');
+  if (pane) {
+    pane.innerHTML = `<div class="caution-box"><strong>Initialization error</strong>${escapeHtml(err?.stack || err?.message || String(err))}</div>`;
+  }
+}
