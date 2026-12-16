@@ -3,25 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>dino-id.com — Illustrated Prehistoric Toy Identifier</title>
-  <meta name="description" content="A McMaster-Carr–inspired illustrated visual key to identify dinosaur and prehistoric reptile toys without needing anatomy jargon." />
-  <link rel="stylesheet" href="css/styles.css?v=2" />
+  <title>dino-id.com — Illustrated Prehistoric Catalog</title>
+  <meta name="description" content="A fast, McMaster-Carr–inspired illustrated field guide to identify dinosaur and prehistoric reptile toys." />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-row">
         <button class="brand" id="brand-home" type="button" aria-label="dino-id.com home">
-          <span class="brand-mark" aria-hidden="true">DI</span>
-          <span class="brand-text">
-            <span class="brand-name">dino-id.com</span>
-            <span class="brand-sub">ILLUSTRATED PREHISTORIC CATALOG</span>
-          </span>
+          <span class="brand-name">DINO-ID<span class="brand-tld">.COM</span></span>
+          <span class="brand-sub">Prehistoric Toy Identification Catalog</span>
         </button>
 
         <nav class="main-nav" aria-label="Primary navigation">
           <button class="nav-tab is-active" data-tab="identify" type="button">Identify</button>
-          <button class="nav-tab" data-tab="catalog" type="button">Catalog &amp; Filters <span class="count-pill" id="nav-catalog-count">60</span></button>
+          <button class="nav-tab" data-tab="catalog" type="button">Catalog (<span id="nav-catalog-count">60</span>)</button>
           <button class="nav-tab" data-tab="relatives" type="button">Relatives Tree</button>
           <button class="nav-tab" data-tab="media" type="button">Where Did You See It?</button>
           <button class="nav-tab" data-tab="tests" type="button">Blind Tests</button>
@@ -32,57 +29,52 @@
 
   <main class="page-shell">
     <!-- ================================================================
-         TAB 1: IDENTIFY (CORE ILLUSTRATED DECISION TREE)
+         TAB 1: IDENTIFY (ILLUSTRATED DECISION TREE)
          ================================================================ -->
     <section id="tab-identify" class="tab-panel is-active" aria-label="Identify a prehistoric toy">
       <div class="toolbar-strip">
         <div class="toolbar-left">
-          <span class="toolbar-label">LEVEL 1 LAYOUT (A/B TEST):</span>
-          <div class="segmented" role="group" aria-label="Level 1 layout mode">
-            <button type="button" class="seg-btn is-active" id="mode-broad">6 Broad Shapes</button>
-            <button type="button" class="seg-btn" id="mode-all">13 All Groups</button>
-          </div>
+          <span class="toolbar-label">Level 1 view:</span>
+          <button type="button" class="inline-toggle is-active" id="mode-broad">6 Broad Shapes</button>
+          <span class="sep">|</span>
+          <button type="button" class="inline-toggle" id="mode-all">13 All Groups</button>
         </div>
         <div class="toolbar-right">
-          <button type="button" class="btn-utility" id="btn-undo" disabled>← Back</button>
-          <button type="button" class="btn-utility" id="btn-reset" disabled>Start Over</button>
+          <button type="button" class="btn-link" id="btn-undo" disabled>← Back one step</button>
+          <span class="sep">|</span>
+          <button type="button" class="btn-link" id="btn-reset" disabled>Start over</button>
         </div>
       </div>
 
-      <!-- Breadcrumb trail (tappable backtracking) -->
+      <!-- Classic McMaster breadcrumb path (tappable backtracking) -->
       <div id="breadcrumb-bar" class="breadcrumb-bar" hidden></div>
 
-      <!-- Mobile sticky peek bar once matches surface -->
+      <!-- Mobile compact match bar -->
       <div id="mobile-match-bar" class="mobile-match-bar" hidden></div>
 
       <div class="identify-layout">
-        <!-- Left/Main: Current Question Card Grid -->
         <div class="question-pane" id="question-pane">
-          <p class="mono-code" id="boot-status">Loading illustrated catalog…</p>
+          <p class="mono-code">Loading catalog…</p>
         </div>
-
-        <!-- Right/Bottom: Live Current Best Match + Visual Lookalikes -->
         <aside class="match-pane" id="match-pane" aria-live="polite"></aside>
       </div>
     </section>
 
     <!-- ================================================================
-         TAB 2: CATALOG & FILTERS ("OTHER WAYS TO PLAY")
+         TAB 2: CATALOG & FILTERS
          ================================================================ -->
     <section id="tab-catalog" class="tab-panel" aria-label="Browse and filter catalog" hidden>
       <div class="catalog-layout">
         <aside class="filter-rail" id="filter-rail"></aside>
         <div class="catalog-main">
           <div class="catalog-topbar">
-            <div class="catalog-search-wrap">
-              <input type="search" id="catalog-search" class="catalog-search" placeholder="Search name, museum, fossil site, clue (e.g. Utah, Berlin, horn, sail)…" />
-            </div>
+            <input type="search" id="catalog-search" class="catalog-search" placeholder="Filter by name, museum, fossil site, clue (e.g. Utah, Berlin, horn, sail)…" />
             <div class="catalog-meta">
-              <span id="catalog-showing">Showing 60 of 60</span>
-              <button type="button" class="btn-utility" id="btn-clear-filters" hidden>Clear Filters</button>
+              <span id="catalog-showing">60 of 60</span>
+              <button type="button" class="btn-link" id="btn-clear-filters" hidden>Clear all</button>
             </div>
           </div>
-          <div id="catalog-grid" class="catalog-grid"></div>
+          <div id="catalog-grid"></div>
         </div>
       </div>
     </section>
@@ -109,7 +101,7 @@
     </section>
   </main>
 
-  <!-- Spec Sheet Detail Modal -->
+  <!-- Flat Technical Datasheet Modal -->
   <div id="spec-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="modal-header">
@@ -117,7 +109,7 @@
           <span class="mono-code" id="modal-code"></span>
           <h2 id="modal-title"></h2>
         </div>
-        <button type="button" class="modal-close" id="modal-close" aria-label="Close spec sheet">✕</button>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close datasheet">✕ Close</button>
       </div>
       <div class="modal-body" id="modal-body"></div>
     </div>
@@ -125,22 +117,21 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span><strong>dino-id.com</strong> · Prototype v0.1 · Illustrated visual key for dinosaur &amp; prehistoric reptile toys</span>
-      <span>Science notes: museum &amp; primary literature referenced · Reconstructed toy traits flagged honestly</span>
+      <span><strong>dino-id.com</strong> · Prototype · Museum &amp; primary literature referenced; reconstructed toy traits flagged.</span>
+      <span class="mono-code">60 SPECIMENS · ZERO-BUILD STATIC HTML</span>
     </div>
   </footer>
 
-  <script type="module" src="js/app.js?v=2"></script>
+  <script type="module" src="js/app.js?v=3"></script>
   <script>
     (function () {
       function showBootError(msg) {
         var pane = document.getElementById('question-pane');
         if (!pane || window.__DINO_ID_BOOTED__) return;
         pane.innerHTML =
-          '<div class="caution-box" style="margin:0;">' +
-          '<strong>App failed to initialize</strong>' +
-          '<div>' + msg + '</div>' +
-          '<div id="sw-check" style="margin-top:8px;"></div>' +
+          '<div class="notice-line is-warn">' +
+          '<strong>App failed to initialize:</strong> ' + msg +
+          '<div id="sw-check" style="margin-top:6px;"></div>' +
           '</div>';
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -148,8 +139,8 @@
               var el = document.getElementById('sw-check');
               if (el) {
                 el.innerHTML =
-                  'Detected ' + regs.length + ' stale Service Worker(s) on this localhost port (from another project). ' +
-                  '<button type="button" class="btn-primary" id="btn-clear-sw" style="margin-left:6px;">Clear Service Worker &amp; Reload</button>';
+                  'Detected ' + regs.length + ' stale Service Worker(s) on this localhost port. ' +
+                  '<button type="button" class="btn-flat" id="btn-clear-sw">Clear Service Worker &amp; Reload</button>';
                 document.getElementById('btn-clear-sw').addEventListener('click', function () {
                   Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
                     location.reload();
@@ -161,14 +152,14 @@
         }
       }
       window.addEventListener('error', function (e) {
-        showBootError('Script error: ' + (e.message || 'Could not load js/app.js (open DevTools Console for details).'));
+        showBootError(e.message || 'Could not load js/app.js.');
       });
       setTimeout(function () {
         if (!window.__DINO_ID_BOOTED__) {
           if (location.protocol === 'file:') {
-            showBootError('ES modules cannot run over file://. Serve this folder with <code>python3 -m http.server 8080</code> and open <code>http://localhost:8080</code>.');
+            showBootError('ES modules cannot run over file://. Serve with <code>python3 -m http.server 8080</code>.');
           } else {
-            showBootError('<code>js/app.js</code> did not execute. Check DevTools Console/Network for blocked scripts, cached assets, or a stale Service Worker on this port.');
+            showBootError('<code>js/app.js</code> did not execute. Check DevTools Console or stale Service Workers on this port.');
           }
         }
       }, 1500);

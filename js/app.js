@@ -1,14 +1,9 @@
 /**
- * dino-id.com — Main Application Controller
- * Zero-build Vanilla ES Module app implementing:
- * 1. Identify (A/B toggle: 6 Broad Shapes vs. 13 All Groups, branching tree, backtracking, live matches)
- * 2. Catalog & Filters (McMaster-Carr facet rail across Era, Geography, Museum, Fossil Site, Size, Teeth)
- * 3. Evolutionary Relatives Tree (with "Visual lookalikes ≠ Close relatives" callouts)
- * 4. Separate "Where Did You See It?" media/edition lookup
- * 5. Built-in Blind Test Runner with one-click Replay in Quiz
+ * dino-id.com — Raw McMaster-Carr–style Illustrated Catalog Controller
+ * Zero-build Vanilla ES Module app.
  */
 
-import { ANIMALS, ANIMALS_BY_ID, FAMILY_GROUPS } from './data/animals.js';
+import { ANIMALS, ANIMALS_BY_ID } from './data/animals.js';
 import { QUESTIONS } from './data/questions.js';
 import { MEDIA_ENTRIES } from './data/media.js';
 import { RELATIVES_TREE, LOOKALIKE_CONTRASTS } from './data/relatives.js';
@@ -19,11 +14,11 @@ import { getIllustration } from './illustrations.js';
 const state = {
   activeTab: 'identify',
   level1Mode: 'broad', // 'broad' (6 cards) | 'all' (13 cards)
-  history: [],         // [{ questionId, optionId }]
+  history: [],
   forceContinue: false,
   catalogFilters: {
     search: '',
-    dinoFilter: 'all', // 'all' | 'dino' | 'non_dino'
+    dinoFilter: 'all',
     era: 'all',
     geography: 'all',
     museum: 'all',
@@ -34,26 +29,17 @@ const state = {
   mediaSearch: '',
 };
 
-// =========================================================================
-// INITIALIZATION
-// =========================================================================
 function init() {
   document.getElementById('nav-catalog-count').textContent = String(ANIMALS.length);
 
-  // Navigation tabs
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
   });
 
-  document.getElementById('brand-home').addEventListener('click', () => {
-    setActiveTab('identify');
-  });
-
-  // Level 1 A/B Toggle
+  document.getElementById('brand-home').addEventListener('click', () => setActiveTab('identify'));
   document.getElementById('mode-broad').addEventListener('click', () => switchLevel1Mode('broad'));
   document.getElementById('mode-all').addEventListener('click', () => switchLevel1Mode('all'));
 
-  // Back / Reset controls
   document.getElementById('btn-undo').addEventListener('click', () => {
     if (state.history.length > 0) {
       state.history = state.history.slice(0, -1);
@@ -68,10 +54,9 @@ function init() {
     renderIdentify();
   });
 
-  // Catalog search & clear
   document.getElementById('catalog-search').addEventListener('input', (e) => {
     state.catalogFilters.search = e.target.value;
-    renderCatalogGrid();
+    renderCatalogTable();
   });
 
   document.getElementById('btn-clear-filters').addEventListener('click', () => {
@@ -87,10 +72,9 @@ function init() {
     };
     document.getElementById('catalog-search').value = '';
     renderCatalogRail();
-    renderCatalogGrid();
+    renderCatalogTable();
   });
 
-  // Spec sheet modal close
   document.getElementById('modal-close').addEventListener('click', closeSpecModal);
   document.getElementById('spec-modal').addEventListener('click', (e) => {
     if (e.target.id === 'spec-modal') closeSpecModal();
@@ -101,7 +85,7 @@ function init() {
 
   renderIdentify();
   renderCatalogRail();
-  renderCatalogGrid();
+  renderCatalogTable();
   renderRelatives();
   renderMedia();
   renderTests();
@@ -130,17 +114,15 @@ function switchLevel1Mode(mode) {
 }
 
 // =========================================================================
-// TAB 1: IDENTIFY QUIZ
+// TAB 1: IDENTIFY — ILLUSTRATED FILTER MATRIX + SPEC MATCH PANEL
 // =========================================================================
 function renderIdentify() {
   const session = evaluateSession(state.level1Mode, state.history);
-  const { assessment, nextQuestion, level } = session;
-
   document.getElementById('btn-undo').disabled = state.history.length === 0;
   document.getElementById('btn-reset').disabled = state.history.length === 0;
 
   renderBreadcrumbs();
-  renderMobileMatchBar(assessment);
+  renderMobileMatchBar(session.assessment);
   renderQuestionPane(session);
   renderMatchPane(session);
 }
@@ -153,27 +135,24 @@ function renderBreadcrumbs() {
     return;
   }
   bar.hidden = false;
-  const chips = state.history
-    .map((step, idx) => {
-      const q = QUESTIONS[step.questionId];
-      const opt = q?.options.find((o) => o.id === step.optionId);
-      const qLabel = q ? q.shortLabel : step.questionId;
-      const oLabel = opt ? opt.label : step.optionId;
-      return `
-        <button type="button" class="crumb-chip" data-rewind="${idx}" title="Click to change Q${idx + 1}">
-          <span class="crumb-step">Q${idx + 1}</span>
-          <span><strong>${escapeHtml(qLabel)}:</strong> ${escapeHtml(oLabel)}</span>
-          <span class="crumb-x" aria-hidden="true">↺</span>
-        </button>
-      `;
-    })
-    .join('');
 
-  bar.innerHTML = `<span class="crumb-label">Clues (tap to edit):</span>${chips}`;
+  const parts = [
+    `<button type="button" class="crumb-link" data-rewind="0">All Prehistoric Animals</button>`,
+  ];
+
+  state.history.forEach((step, idx) => {
+    const q = QUESTIONS[step.questionId];
+    const opt = q?.options.find((o) => o.id === step.optionId);
+    parts.push(`<span class="crumb-sep">›</span>`);
+    parts.push(
+      `<button type="button" class="crumb-link" data-rewind="${idx}" title="Jump back to edit step ${idx + 1}"><span class="crumb-key">${escapeHtml(q ? q.shortLabel : step.questionId)}:</span> <strong>${escapeHtml(opt ? opt.label : step.optionId)}</strong></button>`
+    );
+  });
+
+  bar.innerHTML = parts.join('');
   bar.querySelectorAll('[data-rewind]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.rewind);
-      state.history = state.history.slice(0, idx);
+      state.history = state.history.slice(0, Number(btn.dataset.rewind));
       state.forceContinue = false;
       renderIdentify();
     });
@@ -191,11 +170,11 @@ function renderMobileMatchBar(assessment) {
   bar.hidden = false;
   bar.classList.toggle('is-non-dino', !a.isDinosaur);
   bar.innerHTML = `
-    <div class="mobile-match-info">
-      <div class="mobile-match-kicker">${escapeHtml(assessment.statusLabel)}</div>
-      <div class="mobile-match-name">${escapeHtml(assessment.headline)}</div>
+    <div>
+      <div class="mono-code">${escapeHtml(assessment.statusLabel)}</div>
+      <strong>${escapeHtml(assessment.headline)}</strong>
     </div>
-    <button type="button" class="btn-utility" id="mobile-jump-match">Compare ↓</button>
+    <button type="button" class="btn-flat" id="mobile-jump-match">Compare ↓</button>
   `;
   bar.querySelector('#mobile-jump-match').addEventListener('click', () => {
     document.getElementById('match-pane').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -206,25 +185,24 @@ function renderQuestionPane(session) {
   const pane = document.getElementById('question-pane');
   const { nextQuestion, assessment, level } = session;
 
-  // Show honest completion card if engine reached an honest stop (or no more questions)
   if (!nextQuestion || (assessment.isHonestStop && !state.forceContinue)) {
     const canKeepGoing = Boolean(nextQuestion && state.history.length < MAX_LEVELS);
     const topAnimal = assessment.topMatch?.animal;
     pane.innerHTML = `
-      <div class="finish-card ${assessment.isAmbiguous ? 'is-ambiguous' : ''}">
-        <span class="mono-code">IDENTIFICATION SUMMARY · ${state.history.length} QUESTION${state.history.length === 1 ? '' : 'S'} ANSWERED</span>
+      <div class="finish-block ${assessment.isAmbiguous ? 'is-ambiguous' : ''}">
+        <span class="mono-code">RESULT AFTER ${state.history.length} STEP${state.history.length === 1 ? '' : 'S'} · ${escapeHtml(assessment.statusLabel.toUpperCase())}</span>
         <h3>${escapeHtml(assessment.headline)}</h3>
-        <p>${
+        <p style="margin:0;font-size:12.5px;">${
           assessment.isAmbiguous
-            ? 'Stopping with an honest comparison instead of forcing a false exact species ID. Compare the top lookalikes and fossil-evidence notes on the right.'
+            ? 'Stopping with an honest comparison rather than forcing a false exact species ID. Compare the lookalikes and fossil notes at right.'
             : topAnimal
               ? escapeHtml(topAnimal.keyClue)
-              : 'Compare the ranked candidates on the right, or backtrack any clue above.'
+              : 'Compare ranked candidates at right, or click any breadcrumb step above to change an answer.'
         }</p>
         <div class="finish-actions">
-          ${topAnimal ? `<button type="button" class="btn-primary" id="btn-finish-spec">Open Spec Sheet (${escapeHtml(topAnimal.catalogCode)})</button>` : ''}
-          ${canKeepGoing ? `<button type="button" class="btn-utility" id="btn-keep-refining">Ask Next Question (Q${level})</button>` : ''}
-          <button type="button" class="btn-utility" id="btn-finish-restart">Identify Another Toy</button>
+          ${topAnimal ? `<button type="button" class="btn-flat-primary" id="btn-finish-spec">Open Datasheet (${escapeHtml(topAnimal.catalogCode)})</button>` : ''}
+          ${canKeepGoing ? `<button type="button" class="btn-flat" id="btn-keep-refining">Ask Next Question (Q${level})</button>` : ''}
+          <button type="button" class="btn-flat" id="btn-finish-restart">Identify Another Toy</button>
         </div>
       </div>
     `;
@@ -250,7 +228,7 @@ function renderQuestionPane(session) {
     const footerOpts = nextQuestion.options.filter((o) => o.section === 'footer');
 
     cardsHtml += mainOpts.map((opt) => renderOptionCard(opt)).join('');
-    cardsHtml += `<div class="group-divider">Often Not a Dinosaur</div>`;
+    cardsHtml += `<div class="group-divider">Often Not a Dinosaur (Croc relatives, Pterosaurs, Marine Reptiles)</div>`;
     cardsHtml += nonDinoOpts.map((opt) => renderOptionCard(opt)).join('');
     cardsHtml += footerOpts.map((opt) => renderOptionCard(opt, { fullRow: true })).join('');
   } else {
@@ -260,13 +238,13 @@ function renderQuestionPane(session) {
   pane.innerHTML = `
     <div class="q-header">
       <div class="q-meta-row">
-        <span class="mono-code">LEVEL ${level} OF ${MAX_LEVELS} MAX · ${escapeHtml(nextQuestion.shortLabel.toUpperCase())}</span>
-        ${nextQuestion.isWeakClue ? '<span class="weak-pill">LIGHT CLUE · POSE VARIES</span>' : ''}
+        <span class="mono-code">STEP ${level} / ${MAX_LEVELS} MAX · ${escapeHtml(nextQuestion.shortLabel.toUpperCase())}</span>
+        ${nextQuestion.isWeakClue ? '<span class="tag-warn">· LIGHT CLUE (TOY POSE VARIES)</span>' : ''}
       </div>
       <h1 class="q-title">${escapeHtml(nextQuestion.prompt)}</h1>
       <p class="q-helper">${escapeHtml(nextQuestion.helper)}</p>
     </div>
-    <div class="option-grid ${isAllGroups ? 'is-all-groups' : ''}">
+    <div class="option-grid">
       ${cardsHtml}
     </div>
   `;
@@ -297,19 +275,19 @@ function renderOptionCard(opt, { fullRow = false } = {}) {
 
 function renderMatchPane(session) {
   const pane = document.getElementById('match-pane');
-  const { assessment, scoredResult } = session;
+  const { assessment } = session;
 
   if (!assessment.shouldSurfaceMatch || !assessment.topMatch) {
     pane.innerHTML = `
       <div class="match-empty">
-        <span class="mono-code">LIVE MATCH PANEL</span>
-        <h3>Current best match appears after Q2</h3>
-        <p>Answer two quick visual questions to surface the leading match and up to three illustrated lookalikes.</p>
+        <div class="mono-code">LIVE IDENTIFICATION</div>
+        <h3>Current best match appears after Step 2</h3>
+        <p style="margin:0 0 6px;">Tap the closest illustrated feature to narrow down from 60 dinosaurs and prehistoric reptiles.</p>
         <ul>
-          <li><strong>Teal highlight</strong> marks the single clue to check on each drawing.</li>
-          <li><strong>“Not sure”</strong> never eliminates an animal.</li>
-          <li><strong>Overlapping clues:</strong> later close-ups can outweigh your first silhouette.</li>
-          <li><strong>Honest science:</strong> non-dinosaurs and uncertain toy pairs are clearly flagged.</li>
+          <li><strong>Teal highlight</strong> marks the single clue to check per drawing.</li>
+          <li><strong>Not sure</strong> never eliminates an animal.</li>
+          <li><strong>Overlapping paths:</strong> later close-ups outweigh early silhouette guesses.</li>
+          <li><strong>Honest limits:</strong> non-dinosaurs &amp; uncertain toy pairs are flagged explicitly.</li>
         </ul>
       </div>
     `;
@@ -319,82 +297,85 @@ function renderMatchPane(session) {
   const lead = assessment.topMatch;
   const animal = lead.animal;
 
-  // If this is an honest ambiguous pair (e.g. Brachiosaurus / Giraffatitan or Microraptor / Anchiornis),
-  // display the paired headline clearly alongside the top lookalike!
   const sourcesHtml = (animal.sources || [])
     .map((s) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)} ↗</a>`)
-    .join('');
+    .join(' · ');
 
-  const matchedTags = lead.matchedClues
+  const matchedHtml = lead.matchedClues
     .slice(-5)
-    .map((c) => `<span class="clue-tag">✓ ${escapeHtml(c)}</span>`)
+    .map((c) => `<span class="clue-ok">✓ ${escapeHtml(c)}</span>`)
     .join('');
-  const conflictTags = lead.conflictedClues
-    .map((c) => `<span class="clue-tag is-conflict">! ${escapeHtml(c)}</span>`)
+  const conflictHtml = lead.conflictedClues
+    .map((c) => `<span class="clue-conflict">! ${escapeHtml(c)}</span>`)
     .join('');
 
-  const lookalikesHtml = assessment.lookalikes
+  const lookalikeRows = assessment.lookalikes
     .map(
       (item) => `
-      <button type="button" class="lookalike-card" data-inspect-animal="${escapeHtml(item.animal.id)}">
-        <div class="lookalike-art">${getIllustration(item.animal.svgType)}</div>
-        <div>
-          <div class="lookalike-head">
-            <span class="lookalike-name">${escapeHtml(item.animal.name)}</span>
-            <span class="taxon-badge ${item.animal.isDinosaur ? '' : 'is-non-dino'}">${item.animal.isDinosaur ? 'Dinosaur' : 'Not a dino'}</span>
-          </div>
-          <div class="lookalike-clue">${escapeHtml(item.clue)}</div>
-        </div>
-      </button>
+      <tr class="clickable-row" data-inspect-animal="${escapeHtml(item.animal.id)}">
+        <td class="thumb-cell"><span class="thumb-box">${getIllustration(item.animal.svgType)}</span></td>
+        <td>
+          <button type="button" class="row-link" data-inspect-animal="${escapeHtml(item.animal.id)}">${escapeHtml(item.animal.name)}</button>
+          <div class="${item.animal.isDinosaur ? 'tag-dino' : 'tag-warn'}">${item.animal.isDinosaur ? 'Dinosaur' : 'Not a dinosaur'}</div>
+        </td>
+        <td>${escapeHtml(item.clue)}</td>
+      </tr>
     `
     )
     .join('');
 
   pane.innerHTML = `
-    <div class="status-bar">
-      <span class="status-pill ${assessment.isAmbiguous ? 'is-ambiguous' : ''}">${escapeHtml(assessment.statusLabel)}</span>
+    <div class="match-head-row">
+      <span class="${assessment.isAmbiguous ? 'tag-warn' : 'tag-dino'}">${escapeHtml(assessment.statusLabel)}</span>
       <span class="mono-code">${escapeHtml(animal.catalogCode)}</span>
     </div>
 
-    <div class="lead-card">
-      <div class="lead-top">
-        <div class="lead-art">${getIllustration(animal.svgType)}</div>
-        <div>
-          <span class="taxon-badge ${animal.isDinosaur ? '' : 'is-non-dino'}">${escapeHtml(animal.taxonBadge)}</span>
-          <h2 class="lead-name">${escapeHtml(assessment.isAmbiguous ? assessment.headline : animal.name)}</h2>
-          <div class="lead-pronounce">${escapeHtml(animal.pronunciation)} · ${escapeHtml(animal.era)}</div>
+    <div class="lead-hero">
+      <div class="lead-art">${getIllustration(animal.svgType)}</div>
+      <div>
+        <div class="${animal.isDinosaur ? 'tag-dino' : 'tag-warn'}">${escapeHtml(animal.taxonBadge)}</div>
+        <h2 class="lead-name">${escapeHtml(assessment.isAmbiguous ? assessment.headline : animal.name)}</h2>
+        <div class="lead-sub">${escapeHtml(animal.pronunciation)} · ${escapeHtml(animal.era)} · ${escapeHtml(animal.lengthMeters)}</div>
+        <div style="margin-top:6px;">
+          <button type="button" class="btn-flat" data-inspect-animal="${escapeHtml(animal.id)}">Open Full Datasheet →</button>
         </div>
       </div>
-
-      <p class="lead-clue"><strong>Key clue:</strong> ${escapeHtml(animal.keyClue)}</p>
-
-      ${
-        animal.uncertaintyNote
-          ? `<div class="caution-box"><strong>Toy &amp; Fossil Evidence Note</strong>${escapeHtml(animal.uncertaintyNote)}</div>`
-          : ''
-      }
-
-      <div class="clue-tags">${matchedTags}${conflictTags}</div>
-
-      <div class="lead-footer">
-        <div class="source-links">${sourcesHtml}</div>
-        <button type="button" class="btn-utility" data-inspect-animal="${escapeHtml(animal.id)}">Full Spec Sheet →</button>
-      </div>
     </div>
 
-    <div class="lookalikes-section">
-      <h3 class="section-kicker">Visual Lookalikes &amp; What Separates Them</h3>
-      <div class="lookalike-list">${lookalikesHtml}</div>
-    </div>
+    <div style="font-size:12.5px;margin-bottom:6px;"><strong>Diagnostic clue:</strong> ${escapeHtml(animal.keyClue)}</div>
+
+    ${
+      animal.uncertaintyNote
+        ? `<div class="notice-line is-warn"><strong>Toy &amp; fossil note:</strong> ${escapeHtml(animal.uncertaintyNote)}</div>`
+        : ''
+    }
+
+    <div class="clue-list">${matchedHtml}${conflictHtml}</div>
+    ${sourcesHtml ? `<div style="font-size:11.5px;margin-top:4px;">Sources: ${sourcesHtml}</div>` : ''}
+
+    <h3 class="section-heading">Visual Lookalikes &amp; What Separates Them</h3>
+    <table class="spec-table">
+      <thead>
+        <tr>
+          <th>View</th>
+          <th>Animal</th>
+          <th>Distinguishing Clue</th>
+        </tr>
+      </thead>
+      <tbody>${lookalikeRows}</tbody>
+    </table>
   `;
 
-  pane.querySelectorAll('[data-inspect-animal]').forEach((btn) => {
-    btn.addEventListener('click', () => openSpecModal(btn.dataset.inspectAnimal));
+  pane.querySelectorAll('[data-inspect-animal]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openSpecModal(el.dataset.inspectAnimal);
+    });
   });
 }
 
 // =========================================================================
-// TAB 2: CATALOG & FILTERS ("OTHER WAYS TO PLAY")
+// TAB 2: CATALOG & FILTERS — MCMASTER LEFT RAIL + DENSE SPEC TABLE
 // =========================================================================
 function getUniqueValues(extractor) {
   const set = new Set();
@@ -412,16 +393,18 @@ function renderCatalogRail() {
   const geos = getUniqueValues((a) => a.geography);
   const museums = getUniqueValues((a) => a.museums);
   const sites = getUniqueValues((a) => a.fossilSite);
-
   const f = state.catalogFilters;
+
+  const dinoCount = ANIMALS.filter((a) => a.isDinosaur).length;
+  const nonDinoCount = ANIMALS.length - dinoCount;
 
   rail.innerHTML = `
     <div class="filter-group">
-      <div class="filter-title">Classification</div>
-      <div class="filter-pills">
-        <button type="button" class="filter-pill ${f.dinoFilter === 'all' ? 'is-active' : ''}" data-f-dino="all">All (${ANIMALS.length})</button>
-        <button type="button" class="filter-pill ${f.dinoFilter === 'dino' ? 'is-active' : ''}" data-f-dino="dino">Dinosaurs &amp; Birds</button>
-        <button type="button" class="filter-pill ${f.dinoFilter === 'non_dino' ? 'is-active' : ''}" data-f-dino="non_dino">Not Dinosaurs</button>
+      <span class="filter-title">Classification</span>
+      <div class="filter-links">
+        <button type="button" class="filter-link ${f.dinoFilter === 'all' ? 'is-active' : ''}" data-f-dino="all">All Prehistoric (${ANIMALS.length})</button>
+        <button type="button" class="filter-link ${f.dinoFilter === 'dino' ? 'is-active' : ''}" data-f-dino="dino">Dinosaurs &amp; Birds (${dinoCount})</button>
+        <button type="button" class="filter-link ${f.dinoFilter === 'non_dino' ? 'is-active' : ''}" data-f-dino="non_dino">Not Dinosaurs (${nonDinoCount})</button>
       </div>
     </div>
 
@@ -461,23 +444,23 @@ function renderCatalogRail() {
       <label class="filter-title" for="f-size">Size Class</label>
       <select id="f-size" class="filter-select">
         <option value="all">All Sizes</option>
-        <option value="tiny" ${f.sizeClass === 'tiny' ? 'selected' : ''}>Tiny / Dog-to-Human (&lt;2.5 m)</option>
-        <option value="human" ${f.sizeClass === 'human' ? 'selected' : ''}>Medium / Car-sized (3–7 m)</option>
-        <option value="bus" ${f.sizeClass === 'bus' ? 'selected' : ''}>Large / Bus-sized (7–13 m)</option>
+        <option value="tiny" ${f.sizeClass === 'tiny' ? 'selected' : ''}>Tiny (&lt;2.5 m)</option>
+        <option value="human" ${f.sizeClass === 'human' ? 'selected' : ''}>Medium (3–7 m)</option>
+        <option value="bus" ${f.sizeClass === 'bus' ? 'selected' : ''}>Large (7–13 m)</option>
         <option value="giant" ${f.sizeClass === 'giant' ? 'selected' : ''}>Giant (14 m+)</option>
       </select>
     </div>
 
     <div class="filter-group">
-      <label class="filter-title" for="f-teeth">Visible Tooth / Mouth Shape</label>
+      <label class="filter-title" for="f-teeth">Tooth / Mouth Shape</label>
       <select id="f-teeth" class="filter-select">
         <option value="all">Any Mouth</option>
-        <option value="blade" ${f.toothShape === 'blade' ? 'selected' : ''}>Serrated meat-eater blades</option>
+        <option value="blade" ${f.toothShape === 'blade' ? 'selected' : ''}>Serrated blades</option>
         <option value="conical" ${f.toothShape === 'conical' ? 'selected' : ''}>Conical fish/croc teeth</option>
-        <option value="needle" ${f.toothShape === 'needle' ? 'selected' : ''}>Needle-like teeth</option>
+        <option value="needle" ${f.toothShape === 'needle' ? 'selected' : ''}>Needle teeth</option>
         <option value="peg_spoon" ${f.toothShape === 'peg_spoon' ? 'selected' : ''}>Peg / spoon plant teeth</option>
-        <option value="beak" ${f.toothShape === 'beak' ? 'selected' : ''}>Beak (duckbill / parrot / bird)</option>
-        <option value="none" ${f.toothShape === 'none' ? 'selected' : ''}>Toothless beak (pterosaur)</option>
+        <option value="beak" ${f.toothShape === 'beak' ? 'selected' : ''}>Beak</option>
+        <option value="none" ${f.toothShape === 'none' ? 'selected' : ''}>Toothless beak</option>
       </select>
     </div>
   `;
@@ -486,14 +469,14 @@ function renderCatalogRail() {
     btn.addEventListener('click', () => {
       state.catalogFilters.dinoFilter = btn.dataset.fDino;
       renderCatalogRail();
-      renderCatalogGrid();
+      renderCatalogTable();
     });
   });
 
   const bindSelect = (id, key) => {
     rail.querySelector(`#${id}`).addEventListener('change', (e) => {
       state.catalogFilters[key] = e.target.value;
-      renderCatalogGrid();
+      renderCatalogTable();
     });
   };
   bindSelect('f-era', 'era');
@@ -504,7 +487,7 @@ function renderCatalogRail() {
   bindSelect('f-teeth', 'toothShape');
 }
 
-function renderCatalogGrid() {
+function renderCatalogTable() {
   const f = state.catalogFilters;
   const q = f.search.trim().toLowerCase();
 
@@ -518,7 +501,7 @@ function renderCatalogGrid() {
     if (f.sizeClass !== 'all' && a.sizeClass !== f.sizeClass) return false;
     if (f.toothShape !== 'all' && a.toothShape !== f.toothShape) return false;
     if (q) {
-      const hay = [a.name, a.commonName, a.taxonBadge, a.keyClue, a.era, a.geography, a.fossilSite, ...a.museums]
+      const hay = [a.name, a.commonName, a.catalogCode, a.taxonBadge, a.keyClue, a.era, a.geography, a.fossilSite, ...a.museums]
         .join(' ')
         .toLowerCase();
       if (!hay.includes(q)) return false;
@@ -536,105 +519,152 @@ function renderCatalogGrid() {
     f.sizeClass !== 'all' ||
     f.toothShape !== 'all';
 
-  document.getElementById('catalog-showing').textContent = `Showing ${filtered.length} of ${ANIMALS.length}`;
+  document.getElementById('catalog-showing').textContent = `${filtered.length} of ${ANIMALS.length}`;
   document.getElementById('btn-clear-filters').hidden = !hasActiveFilter;
 
-  const grid = document.getElementById('catalog-grid');
+  const container = document.getElementById('catalog-grid');
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="panel-intro" style="grid-column:1/-1"><p>No animals match those filters. Try clearing one facet.</p></div>`;
+    container.innerHTML = `<p style="color:var(--ink-muted);">No matching specimens. Clear a filter to expand results.</p>`;
     return;
   }
 
-  grid.innerHTML = filtered
+  const rows = filtered
     .map(
       (a) => `
-      <button type="button" class="cat-card" data-inspect-animal="${escapeHtml(a.id)}">
-        <div class="cat-card-top">
-          <span class="mono-code">${escapeHtml(a.catalogCode)}</span>
-          <span class="taxon-badge ${a.isDinosaur ? '' : 'is-non-dino'}">${a.isDinosaur ? 'Dinosaur' : 'Not a dino'}</span>
-        </div>
-        <div class="cat-card-art">${getIllustration(a.svgType)}</div>
-        <div class="cat-card-name">${escapeHtml(a.name)}</div>
-        <div class="cat-card-meta">${escapeHtml(a.era)} · ${escapeHtml(a.geography)}</div>
-        <div class="cat-card-meta">${escapeHtml(a.lengthMeters)}</div>
-      </button>
+      <tr class="clickable-row" data-inspect-animal="${escapeHtml(a.id)}">
+        <td class="thumb-cell"><span class="thumb-box">${getIllustration(a.svgType)}</span></td>
+        <td class="mono-code">${escapeHtml(a.catalogCode)}</td>
+        <td>
+          <button type="button" class="row-link" data-inspect-animal="${escapeHtml(a.id)}">${escapeHtml(a.name)}</button>
+          <div class="${a.isDinosaur ? 'tag-dino' : 'tag-warn'}">${escapeHtml(a.taxonBadge)}</div>
+        </td>
+        <td>${escapeHtml(a.era)}</td>
+        <td>${escapeHtml(a.geography)}</td>
+        <td class="mono-code">${escapeHtml(a.lengthMeters)}</td>
+        <td>${escapeHtml(a.keyClue)}</td>
+      </tr>
     `
     )
     .join('');
 
-  grid.querySelectorAll('[data-inspect-animal]').forEach((btn) => {
-    btn.addEventListener('click', () => openSpecModal(btn.dataset.inspectAnimal));
+  container.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>View</th>
+            <th>Cat. No.</th>
+            <th>Specimen</th>
+            <th>Era</th>
+            <th>Region</th>
+            <th>Size</th>
+            <th>Key Visual Clue</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+
+  container.querySelectorAll('[data-inspect-animal]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openSpecModal(el.dataset.inspectAnimal);
+    });
   });
 }
 
 // =========================================================================
-// TAB 3: EVOLUTIONARY RELATIVES TREE
+// TAB 3: EVOLUTIONARY RELATIVES TREE — FLAT MCMASTER DIRECTORY INDEX
 // =========================================================================
 function renderRelatives() {
   const container = document.getElementById('relatives-content');
 
-  const contrastsHtml = LOOKALIKE_CONTRASTS.map((c) => {
+  const contrastRows = LOOKALIKE_CONTRASTS.map((c) => {
     const [a1, a2] = c.pair.map((id) => ANIMALS_BY_ID[id]);
     return `
-      <div class="contrast-card">
-        <h4>${escapeHtml(a1.commonName)} vs. ${escapeHtml(a2.commonName)}: ${escapeHtml(c.headline)}</h4>
-        <p>${escapeHtml(c.explanation)}</p>
-      </div>
+      <tr>
+        <td style="white-space:nowrap;">
+          <button type="button" class="row-link" data-inspect-animal="${escapeHtml(a1.id)}">${escapeHtml(a1.commonName)}</button>
+          vs.
+          <button type="button" class="row-link" data-inspect-animal="${escapeHtml(a2.id)}">${escapeHtml(a2.commonName)}</button>
+        </td>
+        <td><strong>${escapeHtml(c.headline)}</strong></td>
+        <td>${escapeHtml(c.explanation)}</td>
+      </tr>
     `;
   }).join('');
 
-  const cladesHtml = RELATIVES_TREE.map(
+  const sectionsHtml = RELATIVES_TREE.map(
     (clade) => `
-    <div class="clade-card ${clade.isDinosaurBranch ? '' : 'is-non-dino'}">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+    <section class="clade-section">
+      <div class="clade-header ${clade.isDinosaurBranch ? '' : 'is-non-dino'}">
         <h3>${escapeHtml(clade.title)}</h3>
-        <span class="taxon-badge ${clade.isDinosaurBranch ? '' : 'is-non-dino'}">${clade.isDinosaurBranch ? 'True Dinosaurs' : 'Not Dinosaurs'}</span>
+        <span class="clade-sub">${escapeHtml(clade.subtitle)}</span>
       </div>
-      <p class="clade-sub">${escapeHtml(clade.subtitle)}</p>
-      <div class="subbranch-list">
+      <div class="dir-columns">
         ${clade.branches
           .map(
             (b) => `
-          <div class="subbranch">
+          <div class="dir-col">
             <h4>${escapeHtml(b.title)}</h4>
-            <p>${escapeHtml(b.note)}</p>
-            <div class="tree-chips">
+            <p class="dir-note">${escapeHtml(b.note)}</p>
+            <ul class="dir-list">
               ${b.animalIds
                 .map((id) => {
                   const a = ANIMALS_BY_ID[id];
-                  return a
-                    ? `<button type="button" class="tree-chip" data-inspect-animal="${escapeHtml(a.id)}">${escapeHtml(a.name)}</button>`
-                    : '';
+                  if (!a) return '';
+                  return `
+                    <li>
+                      <button type="button" class="dir-item-btn" data-inspect-animal="${escapeHtml(a.id)}">
+                        <span class="dir-thumb">${getIllustration(a.svgType)}</span>
+                        <span class="dir-item-name">${escapeHtml(a.name)}</span>
+                        <span class="dir-item-meta">${escapeHtml(a.catalogCode)}</span>
+                      </button>
+                    </li>
+                  `;
                 })
                 .join('')}
-            </div>
+            </ul>
           </div>
         `
           )
           .join('')}
       </div>
-    </div>
+    </section>
   `
   ).join('');
 
   container.innerHTML = `
-    <div class="panel-intro">
-      <h2>Evolutionary Relatives Tree</h2>
-      <p>Visual lookalikes in the quiz are grouped by what a kid sees on a toy — not necessarily by family tree. Tap any animal below to view its spec sheet.</p>
+    <div class="page-intro">
+      <h2>Evolutionary Relatives Directory</h2>
+      <p>Organized by true evolutionary lineage — separate from the visual quiz so lookalikes on a toy shelf aren’t mistaken for close relatives. Click any specimen for its datasheet.</p>
     </div>
-    <h3 class="section-kicker">Why Visual Lookalikes Aren’t Always Close Relatives</h3>
-    <div class="contrast-grid">${contrastsHtml}</div>
-    <h3 class="section-kicker">Major Prehistoric Lineages</h3>
-    ${cladesHtml}
+
+    <h3 class="section-heading">Common Lookalikes That Are Not Close Relatives</h3>
+    <div style="overflow-x:auto;">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Pair</th>
+            <th>Why They Look Alike</th>
+            <th>Actual Relationship</th>
+          </tr>
+        </thead>
+        <tbody>${contrastRows}</tbody>
+      </table>
+    </div>
+
+    ${sectionsHtml}
   `;
 
-  container.querySelectorAll('[data-inspect-animal]').forEach((btn) => {
-    btn.addEventListener('click', () => openSpecModal(btn.dataset.inspectAnimal));
+  container.querySelectorAll('[data-inspect-animal]').forEach((el) => {
+    el.addEventListener('click', () => openSpecModal(el.dataset.inspectAnimal));
   });
 }
 
 // =========================================================================
-// TAB 4: WHERE DID YOU SEE IT? (SEPARATE MEDIA LOOKUP)
+// TAB 4: WHERE DID YOU SEE IT? — FLAT MEDIA EDITION TABLE
 // =========================================================================
 function renderMedia() {
   const container = document.getElementById('media-content');
@@ -649,33 +679,53 @@ function renderMedia() {
       .includes(q);
   });
 
-  const cardsHtml = filtered
+  const rows = filtered
     .map((m) => {
       const a = ANIMALS_BY_ID[m.animalId];
       return `
-      <div class="media-card">
-        <div class="media-source">${escapeHtml(m.source)} · ${escapeHtml(m.year)}</div>
-        <h3 class="media-title">${escapeHtml(m.mediaName)}</h3>
-        <div style="font-size:13px;color:var(--ink-muted)">${escapeHtml(m.editionNote)}</div>
-        <div class="media-diff"><strong>Toy / Media vs. Fossil:</strong> ${escapeHtml(m.anatomyDiff)}</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;">
-          ${a ? `<button type="button" class="btn-utility" data-inspect-animal="${escapeHtml(a.id)}">Inspect ${escapeHtml(a.name)} →</button>` : ''}
-          ${m.referenceUrl ? `<a href="${escapeHtml(m.referenceUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;">Source ↗</a>` : ''}
-        </div>
-      </div>
+      <tr>
+        <td class="thumb-cell">${a ? `<span class="thumb-box">${getIllustration(a.svgType)}</span>` : ''}</td>
+        <td>
+          <strong>${escapeHtml(m.source)}</strong>
+          <div class="mono-code">${escapeHtml(m.year)}</div>
+        </td>
+        <td><strong>${escapeHtml(m.mediaName)}</strong></td>
+        <td>
+          ${a ? `<button type="button" class="row-link" data-inspect-animal="${escapeHtml(a.id)}">${escapeHtml(a.name)}</button>` : '—'}
+          <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(m.editionNote)}</div>
+        </td>
+        <td>
+          ${escapeHtml(m.anatomyDiff)}
+          ${m.referenceUrl ? ` <a href="${escapeHtml(m.referenceUrl)}" target="_blank" rel="noopener noreferrer">[source ↗]</a>` : ''}
+        </td>
+      </tr>
     `;
     })
     .join('');
 
   container.innerHTML = `
-    <div class="panel-intro">
+    <div class="page-intro">
       <h2>Where Did You See It? (Movies, Books &amp; Toy Editions)</h2>
-      <p>Kept intentionally separate from the anatomy quiz: movies, books, and toy editions often change crests, scale, or species names without changing real fossil anatomy.</p>
-      <div style="margin-top:10px;max-width:460px;">
-        <input type="search" id="media-search-input" class="catalog-search" placeholder="Search Dinotopia, Skybax, Jurassic Park, Land Before Time, Schleich…" value="${escapeHtml(state.mediaSearch)}" />
-      </div>
+      <p>Kept separate from the anatomy quiz because film and toy editions frequently alter scale, crests, or species names.</p>
     </div>
-    <div class="media-grid">${cardsHtml}</div>
+    <div class="catalog-topbar">
+      <input type="search" id="media-search-input" class="catalog-search" placeholder="Search Dinotopia, Skybax, Jurassic Park, Land Before Time, Schleich…" value="${escapeHtml(state.mediaSearch)}" />
+      <span class="mono-code">${filtered.length} entries</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>View</th>
+            <th>Source / Year</th>
+            <th>Media Name</th>
+            <th>Real Animal &amp; Edition Note</th>
+            <th>How Media / Toy Differs from Fossils</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
   `;
 
   const input = container.querySelector('#media-search-input');
@@ -687,16 +737,15 @@ function renderMedia() {
     refocus.setSelectionRange(refocus.value.length, refocus.value.length);
   });
 
-  container.querySelectorAll('[data-inspect-animal]').forEach((btn) => {
-    btn.addEventListener('click', () => openSpecModal(btn.dataset.inspectAnimal));
+  container.querySelectorAll('[data-inspect-animal]').forEach((el) => {
+    el.addEventListener('click', () => openSpecModal(el.dataset.inspectAnimal));
   });
 }
 
 // =========================================================================
-// TAB 5: BLIND TEST SUITE RUNNER
+// TAB 5: BLIND TEST SUITE — FLAT QA TABLE
 // =========================================================================
 function evaluateBlindTest(tc) {
-  // Check criterion 1: right family in top 3 by Q3 (or final step if <3)
   const q3Idx = Math.min(3, tc.steps.length);
   const q3Session = evaluateSession(tc.mode, tc.steps.slice(0, q3Idx));
   const top3AtQ3 = q3Session.scoredResult.ranked.slice(0, 3).map((r) => r.animal);
@@ -704,27 +753,22 @@ function evaluateBlindTest(tc) {
     (a) => a.familyGroup === tc.expectedFamily || (a.secondaryGroups && a.secondaryGroups.includes(tc.expectedFamily))
   );
 
-  // Check criterion 2: intended animal in top 3 by Q6 (or final step)
   const q6Idx = Math.min(6, tc.steps.length);
   const finalSession = evaluateSession(tc.mode, tc.steps.slice(0, q6Idx));
   const top3Final = finalSession.scoredResult.ranked.slice(0, 3).map((r) => r.animal.id);
   const animalHitByQ6 = tc.expectedAnimals.some((id) => top3Final.includes(id));
 
-  // Check criterion 3: ambiguous toys never receive a false exact ID (`strong_match`)
   const ambiguityRespected = tc.mustStayAmbiguous
     ? finalSession.assessment.status !== 'strong_match'
     : true;
 
-  const passed = familyHitByQ3 && animalHitByQ6 && ambiguityRespected;
-
   return {
     tc,
-    passed,
+    passed: familyHitByQ3 && animalHitByQ6 && ambiguityRespected,
     familyHitByQ3,
     animalHitByQ6,
     ambiguityRespected,
     finalSession,
-    top1: finalSession.scoredResult.ranked[0]?.animal,
   };
 }
 
@@ -739,44 +783,38 @@ function renderTests() {
       <tr>
         <td>
           <strong>${escapeHtml(r.tc.name)}</strong>
-          <div class="mono-code" style="margin-top:2px;">Mode: ${r.tc.mode === 'all' ? '13 All Groups' : '6 Broad Shapes'} · ${r.tc.steps.length} taps</div>
+          <div class="mono-code">${r.tc.mode === 'all' ? '13 All Groups' : '6 Broad Shapes'} · ${r.tc.steps.length} taps</div>
         </td>
-        <td><span class="${r.passed ? 'pass-badge' : 'fail-badge'}">${r.passed ? 'PASS' : 'FAIL'}</span></td>
+        <td><span class="${r.passed ? 'status-pass' : 'status-fail'}">${r.passed ? 'PASS' : 'FAIL'}</span></td>
         <td>${r.familyHitByQ3 ? '✓' : '✕'}</td>
         <td>${r.animalHitByQ6 ? '✓' : '✕'}</td>
         <td>${r.tc.mustStayAmbiguous ? (r.ambiguityRespected ? '✓ Honest comparison' : '✕ False exact ID') : '—'}</td>
         <td>
           <strong>${escapeHtml(r.finalSession.assessment.headline)}</strong>
-          <div style="font-size:11.5px;color:var(--ink-muted)">${escapeHtml(r.finalSession.assessment.statusLabel)}</div>
+          <div style="font-size:11px;color:var(--ink-muted)">${escapeHtml(r.finalSession.assessment.statusLabel)}</div>
         </td>
-        <td>
-          <button type="button" class="btn-utility" data-replay-test="${escapeHtml(r.tc.id)}">Replay in Quiz →</button>
-        </td>
+        <td><button type="button" class="btn-flat" data-replay-test="${escapeHtml(r.tc.id)}">Replay →</button></td>
       </tr>
     `
     )
     .join('');
 
   container.innerHTML = `
-    <div class="panel-intro">
-      <h2>Blind Test Suite (${BLIND_TESTS.length} Difficult Toy Cases)</h2>
-      <p>Verifies all benchmark cases from the planning conversation against three criteria: (1) right family in top 3 by Q3, (2) intended animal or honest comparison in top 3 by Q6, and (3) ambiguous toys never receive a false exact ID.</p>
+    <div class="page-intro">
+      <h2>Blind Test Suite — ${passCount} / ${results.length} Passing</h2>
+      <p>Pass criteria: (1) right family in top 3 by Q3, (2) intended animal or honest comparison in top 3 by Q6, (3) ambiguous toys never receive a false exact ID. CLI: <code>node test/blind-tests.mjs</code>.</p>
     </div>
-    <div class="test-summary-bar">
-      <div><strong>${passCount} / ${results.length} passing</strong> · Run from CLI anytime via <code>node test/blind-tests.mjs</code></div>
-      <span class="mono-code">PASS CRITERIA: Q3 FAMILY · Q6 TOP-3 · NO FALSE EXACT ID</span>
-    </div>
-    <div class="test-table-wrap">
+    <div style="overflow-x:auto;">
       <table class="spec-table">
         <thead>
           <tr>
-            <th>Test Case</th>
-            <th>Result</th>
+            <th>Benchmark Case</th>
+            <th>Status</th>
             <th>Q3 Family</th>
             <th>Q6 Top 3</th>
-            <th>Ambiguity Check</th>
+            <th>Ambiguity</th>
             <th>Engine Output</th>
-            <th>Action</th>
+            <th>Replay</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -800,7 +838,7 @@ function renderTests() {
 }
 
 // =========================================================================
-// SPEC SHEET MODAL
+// FLAT TECHNICAL DATASHEET MODAL
 // =========================================================================
 function openSpecModal(animalId) {
   const a = ANIMALS_BY_ID[animalId];
@@ -816,9 +854,7 @@ function openSpecModal(animalId) {
   const lookalikesHtml = (a.lookalikes || [])
     .map((l) => {
       const other = ANIMALS_BY_ID[l.id];
-      return other
-        ? `<li><strong>${escapeHtml(other.name)}:</strong> ${escapeHtml(l.clue)}</li>`
-        : '';
+      return other ? `<li><strong>${escapeHtml(other.name)}:</strong> ${escapeHtml(l.clue)}</li>` : '';
     })
     .join('');
 
@@ -826,19 +862,19 @@ function openSpecModal(animalId) {
     <div class="modal-hero">
       <div class="modal-art">${getIllustration(a.svgType)}</div>
       <div>
-        <span class="taxon-badge ${a.isDinosaur ? '' : 'is-non-dino'}">${escapeHtml(a.taxonBadge)}</span>
-        <p style="margin:6px 0 4px;font-size:13px;color:var(--ink-subtle);font-style:italic;">Pronunciation: ${escapeHtml(a.pronunciation)}</p>
-        <p style="margin:0;font-size:14px;">${escapeHtml(a.summary)}</p>
+        <div class="${a.isDinosaur ? 'tag-dino' : 'tag-warn'}">${escapeHtml(a.taxonBadge)}</div>
+        <div style="font-size:11.5px;color:var(--ink-subtle);margin:2px 0 6px;">${escapeHtml(a.pronunciation)}</div>
+        <p style="margin:0;font-size:12.5px;">${escapeHtml(a.summary)}</p>
       </div>
     </div>
 
     ${
       a.uncertaintyNote
-        ? `<div class="caution-box" style="margin-bottom:12px;"><strong>Reconstructed / Uncertain Toy Traits</strong>${escapeHtml(a.uncertaintyNote)}</div>`
+        ? `<div class="notice-line is-warn"><strong>Reconstructed / uncertain toy traits:</strong> ${escapeHtml(a.uncertaintyNote)}</div>`
         : ''
     }
 
-    <table class="spec-table" style="margin-bottom:14px;">
+    <table class="spec-table" style="margin-bottom:10px;">
       <tbody>
         <tr><th>Diagnostic Visual Clue</th><td>${escapeHtml(a.keyClue)}</td></tr>
         <tr><th>Time Period</th><td>${escapeHtml(a.era)} (${escapeHtml(a.period)})</td></tr>
@@ -852,7 +888,7 @@ function openSpecModal(animalId) {
 
     ${
       lookalikesHtml
-        ? `<h3 class="section-kicker">Common Lookalikes</h3><ul style="margin:0;padding-left:18px;font-size:13px;">${lookalikesHtml}</ul>`
+        ? `<h3 class="section-heading">Common Lookalikes</h3><ul style="margin:4px 0 0;padding-left:18px;font-size:12.5px;">${lookalikesHtml}</ul>`
         : ''
     }
   `;
@@ -879,6 +915,6 @@ try {
   console.error('dino-id init error:', err);
   const pane = document.getElementById('question-pane');
   if (pane) {
-    pane.innerHTML = `<div class="caution-box"><strong>Initialization error</strong>${escapeHtml(err?.stack || err?.message || String(err))}</div>`;
+    pane.innerHTML = `<div class="notice-line is-warn"><strong>Initialization error:</strong> ${escapeHtml(err?.stack || err?.message || String(err))}</div>`;
   }
 }
